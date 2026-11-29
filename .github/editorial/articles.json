@@ -1172,11 +1172,12 @@
     ],
     "source_checked": "2026-10-24",
     "publish_at": "2026-11-29T09:00:00-05:00",
-    "status": "scheduled",
+    "status": "published",
     "gbp": {
       "en": "A Year-End Family Financial Checkup in Five Practical Steps. Review cash flow, savings, insurance documents and upcoming tax questions before the new year. Read the guide from ME Shield Financial Services.",
       "ht": "Yon Revizyon Finans Fanmi nan Fen Ane a an Senk Etap Pratik. Revize lajan k ap antre ak sòti, epay, dokiman asirans ak kestyon taks anvan nouvo ane a. Li gid ME Shield Financial Services la."
-    }
+    },
+    "published_at": "2026-11-29T16:01:35-05:00"
   },
   {
     "slug": "family-emergency-document-kit",
