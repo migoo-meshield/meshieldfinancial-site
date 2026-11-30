@@ -23,11 +23,13 @@ Scheduled source drafts are in this public GitHub repository, but no article HTM
 
 ## Article photos
 
-Every article in `.github/editorial/articles.json` that is waiting in the queue must have its own `"image"`: the file name of a photo in the site root that fits the topic (for example `"image": "article-family-emergency-document-kit.jpg"`). The same photo is used for the article hero, the blog card, the social image (`og:image`, schema) and the Google Business Profile post, and the publisher records it in the queue when the article goes live.
+The publisher chooses the photo of each article, in this order:
 
-- The category photo in `scripts/publish_blog.py` is only a fallback. An article without `"image"` still publishes, but it can repeat a photo; the publisher then prints a GitHub Actions warning.
-- A file that does not exist (or is not jpg/png/webp in the site root) stops the publication before anything is written.
-- `scripts/test_blog_publisher.py` fails if a queued article has no existing `"image"`, so the check runs on every push.
+1. **The article's own `"image"`** in `.github/editorial/articles.json`: the file name of a photo in the site root (for example `"image": "article-family-emergency-document-kit.jpg"`). Best choice: a photo made for the topic. It always wins.
+2. **Automatic pick:** the first photo in the category's list (`IMAGE_POOLS` in `scripts/publish_blog.py`) that is not already on a blog card. "Already on a card" is checked by the picture itself, so a renamed copy still counts as used.
+3. **Last resort:** the category photo, with a GitHub Actions warning that it repeats a photo.
+
+The same photo is used for the article hero, the blog card, the social image (`og:image`, schema) and the Google Business Profile post. The publisher records the choice in the queue when the article goes live. A photo that does not exist stops the publication before anything is written. To add more automatic choices, put the photo in the site root and add its name to the category list in `IMAGE_POOLS`.
 
 ## Client email and Google Business Profile status
 

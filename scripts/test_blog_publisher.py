@@ -178,16 +178,64 @@ class PublicationRules(unittest.TestCase):
             first['image']=bad
             with self.assertRaises(SystemExit): publisher.article_image(first)
 
-    def test_category_photo_is_only_a_fallback_and_never_the_hurricane_photo(self):
+    def test_category_photo_exists_and_finance_is_not_the_hurricane_photo(self):
         for cat,(_,_,photo) in publisher.CATEGORIES.items():
             self.assertTrue((publisher.ROOT/photo).is_file(),photo)
         self.assertNotEqual(publisher.CATEGORIES['finance'][2],'article-hurricane-prep.jpg')
-        self.assertEqual(publisher.article_image({'category':'tax'}),publisher.CATEGORIES['tax'][2])
+        self.assertEqual(publisher.article_image({'category':'tax','image':'article-tax-prep.jpg'}),'article-tax-prep.jpg')
 
-    def test_queued_articles_have_their_own_existing_photo(self):
-        for a in self.initial:
-            if a['status']=='scheduled':
-                self.assertIn('image',a,a['slug']+': set a fitting "image" in articles.json')
-                self.assertTrue((publisher.ROOT/a['image']).is_file(),a['image'])
+    def test_queued_articles_resolve_to_an_existing_photo(self):
+        with patch.object(publisher,'ROOT',self.root):
+            for a in self.initial:
+                if a['status']=='scheduled':
+                    self.assertTrue((self.root/publisher.article_image(a)).is_file(),a['slug'])
+
+    def test_every_pool_photo_exists(self):
+        for cat,pool in publisher.IMAGE_POOLS.items():
+            self.assertIn(cat,publisher.CATEGORIES)
+            for name in pool: self.assertTrue((publisher.ROOT/name).is_file(),name)
+        self.assertEqual(set(publisher.IMAGE_POOLS),set(publisher.CATEGORIES))
+
+    def test_automatic_pick_skips_photos_already_on_blog_cards(self):
+        pool=publisher.IMAGE_POOLS['tax']
+        with patch.object(publisher,'ROOT',self.root):
+            blog=self.root/'blog.html'; text=blog.read_text()
+            for name in pool:  # nothing from this pool on a card yet
+                text=text.replace(f"url('{name}')","url('article-tax-prep.jpg')")
+            blog.write_text(text)
+            self.assertEqual(publisher.article_image({'category':'tax'}),pool[0])
+            # a card with the first photo -> the second one is chosen
+            marker='<div class="blog-grid reveal" id="blog-grid">'
+            blog.write_text(blog.read_text().replace(marker,marker+f"<div style=\"background-image:url('{pool[0]}')\"></div>",1))
+            self.assertEqual(publisher.article_image({'category':'tax'}),pool[1])
+            # a renamed copy of the second photo counts as used too (same pixels)
+            shutil.copy(self.root/pool[1],self.root/'copy-of-second.jpg')
+            blog.write_text(blog.read_text().replace(marker,marker+"<div style=\"background-image:url('copy-of-second.jpg')\"></div>",1))
+            self.assertEqual(publisher.article_image({'category':'tax'}),pool[2])
+
+    def test_automatic_pick_falls_back_to_the_category_photo_and_warns(self):
+        with patch.object(publisher,'ROOT',self.root):
+            marker='<div class="blog-grid reveal" id="blog-grid">'
+            blog=self.root/'blog.html'
+            cards=''.join(f"<div style=\"background-image:url('{n}')\"></div>" for n in publisher.IMAGE_POOLS['tax']+(publisher.CATEGORIES['tax'][2],))
+            blog.write_text(blog.read_text().replace(marker,marker+cards,1))
+            self.assertEqual(publisher.article_image({'category':'tax'}),publisher.CATEGORIES['tax'][2])
+        # and a real publication prints the warning for it
+        self.reset_schedule(); first=self.initial[0]
+        pool=publisher.IMAGE_POOLS[first['category']]
+        marker='<div class="blog-grid reveal" id="blog-grid">'
+        blog=self.root/'blog.html'
+        cards=''.join(f"<div style=\"background-image:url('{n}')\"></div>" for n in pool+(publisher.CATEGORIES[first['category']][2],))
+        blog.write_text(blog.read_text().replace(marker,marker+cards,1))
+        out=io.StringIO()
+        with patch.object(publisher,'ROOT',self.root),patch.object(publisher,'QUEUE',self.queue),patch.object(sys,'argv',['publish_blog','--now','2026-10-24T09:00:00-04:00']),contextlib.redirect_stdout(out): publisher.main()
+        self.assertIn('::warning::',out.getvalue())
+
+    def test_publication_records_the_automatic_pick(self):
+        self.reset_schedule(); first=self.initial[0]
+        self.run_at('2026-10-24T09:00:00-04:00')
+        record=next(a for a in json.loads(self.queue.read_text()) if a['slug']==first['slug'])
+        self.assertTrue((self.root/record['image']).is_file())
+        self.assertIn(record['image'],(self.root/(first['slug']+'.html')).read_text())
 
 if __name__=='__main__': unittest.main()

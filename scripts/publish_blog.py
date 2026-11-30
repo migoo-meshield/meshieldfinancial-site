@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Publish one due bilingual article; never release a backlog all at once."""
 import argparse
+import hashlib
 import html
 import json
 import re
@@ -16,16 +17,39 @@ ORIGIN = 'https://meshieldfinancial.com'
 CATEGORIES = {'insurance':('Insurance','Asirans','article-homeowners-renters.jpg'), 'tax':('Tax Tips','Konsèy Taks','article-tax-prep.jpg'), 'immigration':('Immigration','Imigrasyon','article-immigration-documents.jpg'), 'business':('Business Filing','Depo Biznis','article-business-filing.jpg'), 'ibc':('Infinite Banking','Bank Enfini','article-infinite-banking-guide.jpg'), 'finance':('Financial Education','Edikasyon Finansye','article-year-end-family-checkup.jpg'), 'community':('Community','Kominote','article-haitian-money-habits.jpg')}
 
 IMAGE_EXTS = ('.jpg', '.jpeg', '.png', '.webp')
+# General photos that fit each category, best first. Used only when an article has
+# no "image" of its own: the publisher takes the first one not already on a blog card.
+IMAGE_POOLS = {
+    'insurance': ('slider-life-insurance.jpg', 'intro-video-2-family.jpg', 'intro-video-1-handshake.jpg'),
+    'tax': ('slider-tax.jpg', 'intro-video-3-documents.jpg', 'slider-ibc.jpg'),
+    'immigration': ('slider-immigration.jpg', 'intro-video-3-documents.jpg', 'intro-video-1-handshake.jpg'),
+    'business': ('slider-business.jpg', 'slider-ibc.jpg', 'intro-video-3-documents.jpg'),
+    'ibc': ('slider-ibc.jpg', 'intro-video-2-family.jpg', 'slider-business.jpg'),
+    'finance': ('intro-video-2-family.jpg', 'slider-ibc.jpg', 'slider-life-insurance.jpg', 'slider-business.jpg'),
+    'community': ('intro-video-1-handshake.jpg', 'intro-video-3-documents.jpg', 'intro-video-2-family.jpg', 'slider-life-insurance.jpg'),
+}
+
+def _digest(name):
+    return hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+
+def photos_on_blog_cards():
+    """Fingerprints of the local photos on the blog cards, so a renamed copy of a photo counts as used."""
+    text = (ROOT / 'blog.html').read_text()
+    names = set(re.findall(r"background-image:url\('([^'/]+)'\)", text))
+    return {_digest(n) for n in names if Path(n).suffix.lower() in IMAGE_EXTS and (ROOT / n).is_file()}
 
 def article_image(a):
     """Photo of one article (hero, blog card, social image, Google post).
 
-    An explicit "image" in articles.json always wins: set it for every queued
-    article, with a photo that fits the topic. The category photo is only a
-    fallback, so an article without "image" never fails, but it can repeat a
-    photo (main() prints a warning when that happens).
+    1. An explicit "image" in articles.json always wins (best: a photo made for the topic).
+    2. Otherwise the first photo in the category pool that is not already on a blog card.
+    3. If every photo is taken, the category photo (main() prints a warning).
     """
-    name = a.get('image') or CATEGORIES[a['category']][2]
+    name = a.get('image')
+    if not name:
+        used = photos_on_blog_cards()
+        options = [n for n in IMAGE_POOLS.get(a['category'], ()) + (CATEGORIES[a['category']][2],) if (ROOT / n).is_file()]
+        name = next((n for n in options if _digest(n) not in used), CATEGORIES[a['category']][2])
     if '/' in name or Path(name).suffix.lower() not in IMAGE_EXTS or not (ROOT / name).is_file():
         raise SystemExit('Article image not found in the site root: ' + name)
     return name
@@ -143,8 +167,7 @@ def main():
     path=ROOT/(a['slug']+'.html')
     if path.exists(): raise SystemExit('Refusing to overwrite existing article: '+a['slug'])
     a['image']=article_image(a)
-    used=re.findall(r"background-image:url\('([^']+)'\)",(ROOT/'blog.html').read_text())
-    if a['image'] in used: print(f"::warning::{a['slug']} reuses {a['image']}, already on another blog card. Set a fitting \"image\" for it in articles.json.")
+    if _digest(a['image']) in photos_on_blog_cards(): print(f"::warning::{a['slug']} reuses a photo that is already on another blog card. Add a fitting \"image\" for it in articles.json.")
     a['published_at']=now.astimezone(ZoneInfo('America/New_York')).isoformat(timespec='seconds'); a['status']='published'
     page=render_article(a); path.write_text(page)
     blog=ROOT/'blog.html'; text=blog.read_text(); marker='<div class="blog-grid reveal" id="blog-grid">'
