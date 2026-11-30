@@ -17,7 +17,7 @@ The existing blog has 28 public article cards and seven categories: Insurance, T
 
 ## Delivery
 
-Fourteen original bilingual articles: two per existing category. First release: October 24. Remaining target slots: every three calendar days, usually after 9 AM Florida time, through December 2, 2026. The first release is prepared with the current timestamp. A scheduled workflow checks twice per day to cover daylight-saving time. GitHub schedules may be delayed; the publisher releases at most one due article and enforces three Florida calendar days since the previous actual release, so an outage will not dump a backlog in one day. Later slots can slip if a prior release was delayed.
+Fourteen original bilingual articles: two per existing category. First release: October 24. Schedule updated November 29, 2026: remaining releases occur every fourteen Florida calendar days, at or after 9 AM. The November 29 release is already published; the final article is now scheduled for December 13, 2026. The first release is prepared with the current timestamp. A scheduled workflow checks twice per day to cover daylight-saving time. GitHub schedules may be delayed; the publisher releases at most one due article and enforces fourteen Florida calendar days since the previous actual release, so an outage will not dump a backlog in one day. Later slots can slip if a prior release was delayed.
 
 Scheduled source drafts are in this public GitHub repository, but no article HTML page, blog card, RSS item or sitemap entry is generated for a draft until publication. This is an editorial queue, not confidential storage.
 
@@ -58,4 +58,4 @@ Five publication tests cover no early release, one-at-a-time release, repeat-run
 | 2026-11-23 | business | LLC, DBA and EIN: Three Different Things a New Business Owner Should Understand |
 | 2026-11-26 | ibc | Life Insurance Policy Loans: Interest, Repayment and the Risks to Understand |
 | 2026-11-29 | finance | A Year-End Family Financial Checkup in Five Practical Steps |
-| 2026-12-02 | community | A Family Emergency Document Kit: Help Your Loved Ones Find What Matters |
+| 2026-12-13 | community | A Family Emergency Document Kit: Help Your Loved Ones Find What Matters |
