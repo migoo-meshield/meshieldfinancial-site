@@ -68,13 +68,13 @@ class PublicationRules(unittest.TestCase):
             self.assertNotIn(a['slug'],(self.root/'rss.xml').read_text())
             self.assertNotIn(a['slug'],(self.root/'sitemap.xml').read_text())
         self.assertIn('BlogPosting',page.read_text());self.assertIn('data-ht',page.read_text())
-    def test_three_day_boundary_and_backlog(self):
+    def test_fourteen_day_boundary_and_backlog(self):
         self.reset_schedule();self.run_at('2026-10-24T09:00:00-04:00')
-        self.run_at('2026-10-26T23:59:00-04:00')
+        self.run_at('2026-11-06T23:59:00-05:00')
         self.assertEqual(sum(a['status']=='published' for a in json.loads(self.queue.read_text())),1)
-        self.run_at('2026-11-02T09:00:00-05:00')
+        self.run_at('2026-11-07T09:00:00-05:00')
         self.assertEqual(sum(a['status']=='published' for a in json.loads(self.queue.read_text())),2)
-        self.run_at('2026-11-02T10:00:00-05:00')
+        self.run_at('2026-11-07T10:00:00-05:00')
         self.assertEqual(sum(a['status']=='published' for a in json.loads(self.queue.read_text())),2)
     def test_every_article_renders_with_sources_and_schema(self):
         import re
