@@ -117,8 +117,8 @@ def main():
     now=datetime.fromisoformat(args.now) if args.now else datetime.now(timezone.utc)
     if now.tzinfo is None: raise SystemExit('Timestamp must include timezone')
     articles=json.loads(QUEUE.read_text()); published=[a for a in articles if a['status']=='published']
-    if published and (now.astimezone(ZoneInfo('America/New_York')).date()-max(datetime.fromisoformat(a['published_at']).astimezone(ZoneInfo('America/New_York')).date() for a in published)).days < 3:
-        print('No publication: minimum three-day interval has not elapsed.'); return
+    if published and (now.astimezone(ZoneInfo('America/New_York')).date()-max(datetime.fromisoformat(a['published_at']).astimezone(ZoneInfo('America/New_York')).date() for a in published)).days < 14:
+        print('No publication: minimum fourteen-day interval has not elapsed.'); return
     due=sorted((a for a in articles if a['status']=='scheduled' and datetime.fromisoformat(a['publish_at'])<=now),key=lambda a:a['publish_at'])
     if not due: print('No publication due.'); return
     a=due[0]
