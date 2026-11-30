@@ -21,6 +21,14 @@ Fourteen original bilingual articles: two per existing category. First release: 
 
 Scheduled source drafts are in this public GitHub repository, but no article HTML page, blog card, RSS item or sitemap entry is generated for a draft until publication. This is an editorial queue, not confidential storage.
 
+## Article photos
+
+Every article in `.github/editorial/articles.json` that is waiting in the queue must have its own `"image"`: the file name of a photo in the site root that fits the topic (for example `"image": "article-family-emergency-document-kit.jpg"`). The same photo is used for the article hero, the blog card, the social image (`og:image`, schema) and the Google Business Profile post, and the publisher records it in the queue when the article goes live.
+
+- The category photo in `scripts/publish_blog.py` is only a fallback. An article without `"image"` still publishes, but it can repeat a photo; the publisher then prints a GitHub Actions warning.
+- A file that does not exist (or is not jpg/png/webp in the site root) stops the publication before anything is written.
+- `scripts/test_blog_publisher.py` fails if a queued article has no existing `"image"`, so the check runs on every push.
+
 ## Client email and Google Business Profile status
 
 Brevo opens at a sign-in screen in the available browser. Its campaign/automation enabled state, trigger URL, list, opt-in status and delivery logs could not be verified. The website contains a Brevo form, but that alone does not establish a working RSS-to-email automation. No client email has been sent by this work. Do not activate a duplicate campaign or send to all contacts without verifying the existing opted-in audience and suppression settings.

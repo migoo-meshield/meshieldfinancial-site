@@ -153,4 +153,41 @@ class PublicationRules(unittest.TestCase):
         self.assertEqual(dates[2].utcoffset().total_seconds(),-14400)
         self.assertEqual(dates[3].utcoffset().total_seconds(),-18000)
 
+    def test_explicit_article_image_wins_everywhere(self):
+        self.reset_schedule()
+        first=self.initial[0]
+        shutil.copy(self.root/'intro-video-3-documents.jpg',self.root/'article-fixture-photo.jpg')
+        first['image']='article-fixture-photo.jpg'
+        self.queue.write_text(json.dumps(self.initial))
+        self.run_at('2026-10-24T09:00:00-04:00')
+        page=(self.root/(first['slug']+'.html')).read_text()
+        self.assertEqual(page.count('article-fixture-photo.jpg'),3)  # hero, og:image, schema image
+        self.assertIn("url('article-fixture-photo.jpg')",(self.root/'blog.html').read_text())
+        share=json.loads((self.root/'.github/editorial/sharing'/(first['slug']+'.json')).read_text())
+        self.assertTrue(share['google_business_profile']['image_url'].endswith('/article-fixture-photo.jpg'))
+        record=next(a for a in json.loads(self.queue.read_text()) if a['slug']==first['slug'])
+        self.assertEqual(record['image'],'article-fixture-photo.jpg')
+
+    def test_missing_article_image_stops_before_anything_is_written(self):
+        self.reset_schedule()
+        first=self.initial[0]; first['image']='no-such-photo.jpg'
+        self.queue.write_text(json.dumps(self.initial))
+        with self.assertRaises(SystemExit): self.run_at('2026-10-24T09:00:00-04:00')
+        self.assertFalse((self.root/(first['slug']+'.html')).exists())
+        for bad in ('../logo.png','notes.txt'):
+            first['image']=bad
+            with self.assertRaises(SystemExit): publisher.article_image(first)
+
+    def test_category_photo_is_only_a_fallback_and_never_the_hurricane_photo(self):
+        for cat,(_,_,photo) in publisher.CATEGORIES.items():
+            self.assertTrue((publisher.ROOT/photo).is_file(),photo)
+        self.assertNotEqual(publisher.CATEGORIES['finance'][2],'article-hurricane-prep.jpg')
+        self.assertEqual(publisher.article_image({'category':'tax'}),publisher.CATEGORIES['tax'][2])
+
+    def test_queued_articles_have_their_own_existing_photo(self):
+        for a in self.initial:
+            if a['status']=='scheduled':
+                self.assertIn('image',a,a['slug']+': set a fitting "image" in articles.json')
+                self.assertTrue((publisher.ROOT/a['image']).is_file(),a['image'])
+
 if __name__=='__main__': unittest.main()

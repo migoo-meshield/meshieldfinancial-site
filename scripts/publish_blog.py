@@ -13,7 +13,22 @@ from zoneinfo import ZoneInfo
 ROOT = Path(__file__).resolve().parent.parent
 QUEUE = ROOT / '.github/editorial/articles.json'
 ORIGIN = 'https://meshieldfinancial.com'
-CATEGORIES = {'insurance':('Insurance','Asirans','article-homeowners-renters.jpg'), 'tax':('Tax Tips','Konsèy Taks','article-tax-prep.jpg'), 'immigration':('Immigration','Imigrasyon','article-immigration-documents.jpg'), 'business':('Business Filing','Depo Biznis','article-business-filing.jpg'), 'ibc':('Infinite Banking','Bank Enfini','article-infinite-banking-guide.jpg'), 'finance':('Financial Education','Edikasyon Finansye','article-hurricane-prep.jpg'), 'community':('Community','Kominote','article-haitian-money-habits.jpg')}
+CATEGORIES = {'insurance':('Insurance','Asirans','article-homeowners-renters.jpg'), 'tax':('Tax Tips','Konsèy Taks','article-tax-prep.jpg'), 'immigration':('Immigration','Imigrasyon','article-immigration-documents.jpg'), 'business':('Business Filing','Depo Biznis','article-business-filing.jpg'), 'ibc':('Infinite Banking','Bank Enfini','article-infinite-banking-guide.jpg'), 'finance':('Financial Education','Edikasyon Finansye','article-year-end-family-checkup.jpg'), 'community':('Community','Kominote','article-haitian-money-habits.jpg')}
+
+IMAGE_EXTS = ('.jpg', '.jpeg', '.png', '.webp')
+
+def article_image(a):
+    """Photo of one article (hero, blog card, social image, Google post).
+
+    An explicit "image" in articles.json always wins: set it for every queued
+    article, with a photo that fits the topic. The category photo is only a
+    fallback, so an article without "image" never fails, but it can repeat a
+    photo (main() prints a warning when that happens).
+    """
+    name = a.get('image') or CATEGORIES[a['category']][2]
+    if '/' in name or Path(name).suffix.lower() not in IMAGE_EXTS or not (ROOT / name).is_file():
+        raise SystemExit('Article image not found in the site root: ' + name)
+    return name
 
 def esc(s): return html.escape(s, quote=True)
 def both(tag, en, ht, attrs=''):
@@ -27,7 +42,8 @@ def render_article(a):
     nav = re.search(r'<nav\b.*?</nav>', template, re.S).group()
     footer = re.search(r'<footer\b.*?</footer>', template, re.S).group()
     base_style = re.search(r'<style>(.*?)</style>',template,re.S).group(1)
-    cat_en,cat_ht,image = CATEGORIES[a['category']]
+    cat_en,cat_ht,_ = CATEGORIES[a['category']]
+    image = article_image(a)
     slug=a['slug']; url=f'{ORIGIN}/{slug}'
     published=a['published_at']; date=published[:10]
     words=len(' '.join(s['text']['en'] for s in a['sections']).split())
@@ -75,7 +91,8 @@ def card(a):
     # featured (full-width hero layout) and bordered, same treatment the
     # hand-authored hero card had. demote_latest() strips that off
     # whichever card held it before, so there's only ever one at a time.
-    ce,ch,image=CATEGORIES[a['category']]
+    ce,ch,_=CATEGORIES[a['category']]
+    image=article_image(a)
     badge=both('span','Latest','Pi Resan','class="latest-badge"')
     return f'''<article class="blog-card featured latest-post" data-category="{a['category']}" data-published="{a['published_at']}">
 <div class="blog-card-thumb" style="background-image:url('{image}');background-size:cover;background-position:center;"></div><div class="blog-card-body"><div class="blog-meta">{badge}{both('span',ce,ch,'class="blog-tag"')}<time class="blog-date" datetime="{a['published_at']}">{a['published_at'][:10]}</time></div>{both('h3',esc(a['title']['en']),esc(a['title']['ht']))}{both('p',esc(a['description']['en']),esc(a['description']['ht']))}{both('a','Read full article →','Li atik konplè a →',f'href="/{a["slug"]}" class="blog-read-more"')}</div></article>'''
@@ -125,6 +142,9 @@ def main():
     if args.dry_run: print('Would publish: '+a['slug']); return
     path=ROOT/(a['slug']+'.html')
     if path.exists(): raise SystemExit('Refusing to overwrite existing article: '+a['slug'])
+    a['image']=article_image(a)
+    used=re.findall(r"background-image:url\('([^']+)'\)",(ROOT/'blog.html').read_text())
+    if a['image'] in used: print(f"::warning::{a['slug']} reuses {a['image']}, already on another blog card. Set a fitting \"image\" for it in articles.json.")
     a['published_at']=now.astimezone(ZoneInfo('America/New_York')).isoformat(timespec='seconds'); a['status']='published'
     page=render_article(a); path.write_text(page)
     blog=ROOT/'blog.html'; text=blog.read_text(); marker='<div class="blog-grid reveal" id="blog-grid">'
@@ -135,7 +155,7 @@ def main():
     if f'<loc>{url}</loc>' not in xml: xml=xml.replace('</urlset>',f'  <url><loc>{url}</loc><lastmod>{a["published_at"][:10]}</lastmod></url>\n</urlset>')
     sitemap.write_text(xml)
     share=ROOT/'.github/editorial/sharing'; share.mkdir(exist_ok=True)
-    image_url=ORIGIN+'/'+CATEGORIES[a['category']][2]
+    image_url=ORIGIN+'/'+a['image']
     payload={'article_url':url,'published_at':a['published_at'],'google_business_profile':{'status':'prepared_not_posted','button':'LEARN_MORE','url':url+'?utm_source=google&utm_medium=organic&utm_campaign=blog','image_url':image_url,'copy':a['gbp']},'client_email':{'status':'not_sent_automation_unverified','subject':a['title'],'intro':a['description'],'url':url,'sender':'info@meshieldfinancial.com','audience':'Confirmed opted-in subscribers only; honor unsubscribes; use the existing verified automation only.'}}
     (share/(a['slug']+'.json')).write_text(json.dumps(payload,ensure_ascii=False,indent=2)+'\n')
     QUEUE.write_text(json.dumps(articles,ensure_ascii=False,indent=2)+'\n'); update_rss(a)
