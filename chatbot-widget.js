@@ -159,6 +159,39 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
     .msc-footer .msc-disc { font-size: 9px; color: #BBB; margin-bottom: 4px; }
     .msc-contact-link { font-size: 11px; font-weight: 600; color: #0B1F3A; text-decoration: underline; }
     .msc-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+    /* ---- 2026-12 design pass: roomier window, clearer header, quick replies, phone sheet, focus and motion ---- */
+    .msc-window { width: 372px; height: 560px; max-height: calc(100vh - 120px); border-radius: 18px; border: 1px solid rgba(11,31,58,.08); box-shadow: 0 18px 50px rgba(11,31,58,.28); }
+    .msc-header { background: linear-gradient(135deg, #0B1F3A 0%, #16345f 100%); border-bottom: 3px solid #C9A14A; padding: 18px 16px 16px; }
+    .msc-avatar { width: 42px; height: 42px; background: rgba(201,161,74,.18); box-shadow: inset 0 0 0 1.5px rgba(201,161,74,.55); }
+    .msc-title strong { font-family: Georgia, 'Times New Roman', serif; font-size: 16px; letter-spacing: .1px; }
+    .msc-subtitle { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #C7D2E4; }
+    .msc-subtitle::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: #3DDC97; box-shadow: 0 0 0 3px rgba(61,220,151,.22); flex: 0 0 auto; }
+    .msc-close { width: 32px; height: 32px; font-size: 22px; color: #fff; }
+    .msc-body { padding: 16px 14px; gap: 4px; background: linear-gradient(#F7F8FA, #F1F3F7); scroll-behavior: smooth; }
+    .msc-msg { font-size: 14px; line-height: 1.55; padding: 10px 13px; border-radius: 16px; }
+    .msc-msg.msc-bot { border-bottom-left-radius: 4px; border: 1px solid #E8EBF0; }
+    .msc-msg.msc-user { border-bottom-right-radius: 4px; background: linear-gradient(135deg, #0B1F3A, #16345f); }
+    .msc-msg strong { font-weight: 700; color: #0B1F3A; }
+    .msc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
+    .msc-chip { font: 600 13px/1.2 'Inter', sans-serif; color: #0B1F3A; background: #fff; border: 1.5px solid #C9A14A; border-radius: 999px; padding: 9px 14px; min-height: 40px; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+    .msc-chip:hover { background: #FAF3E1; }
+    .msc-chip:active { transform: scale(.97); }
+    .msc-input-row { padding: 10px 12px; gap: 8px; }
+    .msc-input-row input { font-size: 15px; min-height: 42px; }
+    .msc-input-row button { width: 42px; height: 42px; background: #0B1F3A; }
+    .msc-window button:focus-visible, .msc-bubble:focus-visible, .msc-input-row input:focus-visible, .msc-contact-link:focus-visible { outline: 3px solid #C9A14A; outline-offset: 2px; }
+    @media (max-width: 520px) {
+      .msc-window { inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; border-radius: 0; border: 0; padding-bottom: env(safe-area-inset-bottom); }
+      .msc-header { padding-top: calc(16px + env(safe-area-inset-top)); }
+      .msc-input-row input { font-size: 16px; }
+      .msc-bubble[aria-expanded="true"], .msc-bubble[aria-expanded="true"] ~ .msc-tooltip { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .msc-window, .msc-chip, .msc-tooltip { transition: none; }
+      .msc-bubble, .msc-bubble.msc-wave, .msc-badge, .msc-typing span { animation: none !important; }
+      .msc-body { scroll-behavior: auto; }
+    }
   `;
   document.head.appendChild(style);
 
@@ -222,14 +255,21 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
   const footer = document.getElementById("mscFooter");
   const disc = document.getElementById("mscDisc");
 
+  win.setAttribute("role", "dialog");
+  win.setAttribute("aria-label", BOT_NAME);
+  body.setAttribute("aria-live", "polite");
+  body.setAttribute("aria-relevant", "additions");
+
   const TEXT = {
     en: {
+      chips: ["Tax preparation", "Insurance quote", "Immigration forms", "Infinite Banking (IBC)", "Talk to Miguelson"],
       greeting: "Hi there! I'm here to help with Insurance, Tax Prep, Business Filing, Immigration Forms, or Infinite Banking (IBC) — anytime, day or night. What can I help with?",
       disclaimer: "Educational information only — not personalized advice.",
       contact: "Contact Miguelson directly",
       error: "Sorry, I'm having trouble right now. Please contact Miguelson directly at info@meshieldfinancial.com or (407) 267-2652."
     },
     ht: {
+      chips: ["Preparasyon taks", "Kotasyon asirans", "Fòm imigrasyon", "Infinite Banking (IBC)", "Pale ak Miguelson"],
       greeting: "Bonjou! Mwen la pou ede w ak Asirans, Preparasyon Taks, Anrejistreman Biznis, Fòm Imigrasyon, oswa Infinite Banking (IBC) — nenpòt lè. Kijan mwen ka ede w?",
       disclaimer: "Enfòmasyon edikasyonèl sèlman — se pa konsèy pèsonalize.",
       contact: "Kontakte Miguelson dirèkteman",
@@ -319,7 +359,29 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
     document.getElementById("mscContactLink").textContent = TEXT[lang].contact;
     addMessage(TEXT[lang].greeting, "bot");
     history.push({ role: "assistant", content: TEXT[lang].greeting });
+    showChips();
+    input.focus();
   }
+
+  // Quick replies under the greeting: one tap sends the question. They disappear once the visitor starts typing or taps one.
+  function showChips() {
+    const box = document.createElement("div");
+    box.className = "msc-chips";
+    box.id = "mscChips";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", lang === "ht" ? "Kesyon rapid" : "Quick questions");
+    TEXT[lang].chips.forEach(label => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "msc-chip";
+      b.textContent = label;
+      b.addEventListener("click", () => { input.value = label; sendMessage(); });
+      box.appendChild(b);
+    });
+    body.appendChild(box);
+    body.scrollTop = body.scrollHeight;
+  }
+  function clearChips() { const c = document.getElementById("mscChips"); if (c) c.remove(); }
 
   function timeNow() {
     return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
@@ -332,7 +394,7 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;");
-    return escaped.replace(
+    return escaped.replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>").replace(
       /(https?:\/\/[^\s]+)/g,
       (url) => {
         const clean = url.replace(/[.,)]+$/, ""); // trim trailing punctuation
@@ -378,6 +440,7 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
     const text = input.value.trim();
     if (!text) return;
     input.value = "";
+    clearChips();
     addMessage(text, "user");
     history.push({ role: "user", content: text });
     showTyping();
@@ -399,7 +462,8 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
   }
 
   sendBtn.addEventListener("click", sendMessage);
-  input.addEventListener("keypress", e => { if (e.key === "Enter") sendMessage(); });
+  input.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); sendMessage(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && win.classList.contains("msc-open")) { win.classList.remove("msc-open"); bubble.setAttribute("aria-expanded", "false"); bubble.focus(); } });
 
   document.getElementById("mscContactLink").addEventListener("click", function (e) {
     if (typeof window.BrevoConversations === "function") {
