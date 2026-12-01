@@ -18,12 +18,15 @@ class PageParser(HTMLParser):
         super().__init__()
         self.canonicals = []
         self.hrefs = []
+        self.h1_count = 0
         self.jsonld = []
         self._in_jsonld = False
         self._jsonld_parts = []
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == "h1":
+            self.h1_count += 1
         if tag == "a" and attrs.get("href"):
             self.hrefs.append(attrs["href"])
         if tag == "link" and "canonical" in attrs.get("rel", "").lower():
@@ -67,6 +70,8 @@ def main():
             elif not target_exists(href):
                 errors.append(f"{html_file.name}: missing internal target: {href}")
         if html_file.name not in {"404.html"}:
+            if parser.h1_count != 1:
+                errors.append(f"{html_file.name}: expected one H1, found {parser.h1_count}")
             if len(parser.canonicals) != 1:
                 errors.append(f"{html_file.name}: expected one canonical, found {len(parser.canonicals)}")
             else:
