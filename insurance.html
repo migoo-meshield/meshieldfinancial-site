@@ -216,6 +216,8 @@ body.menu-open{overflow:hidden;}
   box-shadow:0 6px 24px rgba(201,168,76,.35);transition:all .2s;width:100%;}
 .btn-submit:hover{background:var(--gold2);transform:translateY(-1px);}
 .calc-success{text-align:center;padding:40px 20px;display:none;}
+.real-quote-alt{font-size:.8rem;color:var(--mid);text-align:center;margin:12px 0 0;line-height:1.55;}
+.real-quote-alt a{color:var(--navy);font-weight:600;text-decoration:underline;text-underline-offset:2px;}
 .calc-disclaimer{font-size:.68rem;color:var(--light);line-height:1.6;
   padding-top:20px;border-top:1px solid rgba(11,29,58,.08);margin-top:8px;}
 
@@ -845,9 +847,13 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
           </div>
         </div>
         <button class="btn-submit" onclick="submitLead()">
-          <span class="en">Send Me My Full Quote</span>
-          <span class="ht">Voye Estimasyon Konplè Mwen</span>
+          <span class="en">Request My Real Quote</span>
+          <span class="ht">Mande Vrè Kotasyon Mwen</span>
         </button>
+        <p class="real-quote-alt en">This range is an estimate. A real quote uses your exact details. Prefer to talk now?
+          <a href="tel:+14072672652">Call (407) 267-2652</a> or <a href="/book" >book a time</a>.</p>
+        <p class="real-quote-alt ht">Ranje sa a se yon estimasyon. Yon vrè kotasyon itilize enfòmasyon egzak ou yo. Ou prefere pale kounye a?
+          <a href="tel:+14072672652">Rele (407) 267-2652</a> oswa <a href="/book">pran yon randevou</a>.</p>
         <div class="calc-nav" style="margin-top:14px;">
           <button class="btn-back" onclick="goStep(2)">
             <span class="en">← Adjust my info</span>
