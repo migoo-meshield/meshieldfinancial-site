@@ -42,7 +42,7 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
       background: #0B1F3A;
       box-shadow: 0 4px 16px rgba(11,31,58,0.3);
       display: flex; align-items: center; justify-content: center;
-      cursor: pointer; border: none; z-index: 999999; padding: 0; overflow: hidden;
+      cursor: pointer; border: none; z-index: 999999; padding: 0; overflow: visible;
       transition: transform 0.2s ease;
     }
     .msc-bubble:hover { transform: scale(1.05); }
@@ -70,6 +70,7 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
     .msc-bubble:hover, .msc-bubble:focus-visible { animation: none; }
     @media (prefers-reduced-motion: reduce) { .msc-bubble.msc-wave { animation: none; } }
     .msc-bubble svg.msc-avatar-icon { width: 30px; height: 30px; }
+    .msc-bubble .msc-bubble-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; display: block; box-shadow: inset 0 0 0 2px #C9A14A; }
     .msc-bubble .msc-badge {
       position: absolute; bottom: -1px; right: -1px; width: 18px; height: 18px;
       background: #C9A14A; border: 2px solid #fff; border-radius: 50%;
@@ -181,12 +182,12 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
     .msc-msg.msc-bot { border-bottom-left-radius: 4px; border: 1px solid #E8EBF0; }
     .msc-msg.msc-user { border-bottom-right-radius: 4px; background: linear-gradient(135deg, #0B1F3A, #16345f); }
     .msc-msg strong { font-weight: 700; color: #0B1F3A; }
-    .msc-chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; }
-    .msc-chip { font: 600 13px/1.2 'Inter', sans-serif; color: #0B1F3A; background: #fff; border: 1.5px solid #C9A14A; border-radius: 999px; padding: 9px 14px; min-height: 40px; cursor: pointer; transition: background .15s ease, transform .15s ease; }
+    .msc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+    .msc-chip { font: 600 12.5px/1.2 'Inter', sans-serif; color: #0B1F3A; background: #fff; border: 1.5px solid #C9A14A; border-radius: 999px; padding: 7px 12px; min-height: 36px; cursor: pointer; transition: background .15s ease, transform .15s ease; }
     .msc-chip:hover { background: #FAF3E1; }
     .msc-chip:active { transform: scale(.97); }
     .msc-input-row { padding: 10px 12px; gap: 8px; }
-    .msc-input-row input { font-size: 15px; min-height: 42px; }
+    .msc-input-row input { font-size: 15px; min-height: 42px; min-width: 0; width: 100%; }
     .msc-input-row button { width: 42px; height: 42px; background: #0B1F3A; }
     .msc-window button:focus-visible, .msc-bubble:focus-visible, .msc-input-row input:focus-visible, .msc-contact-link:focus-visible { outline: 3px solid #C9A14A; outline-offset: 2px; }
     @media (max-width: 520px) {
@@ -199,6 +200,11 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
     .msc-switch { background: rgba(255,255,255,.12); border: 0; color: #fff; width: 32px; height: 32px; border-radius: 50%; font-size: 15px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
     .msc-switch:hover { background: rgba(255,255,255,.22); }
     .msc-switch[hidden] { display: none; }
+    .msc-switch { padding: 0; overflow: hidden; }
+    .msc-switch img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .msc-langbtn { background: rgba(255,255,255,.12); border: 0; color: #fff; min-width: 38px; height: 32px; padding: 0 8px; border-radius: 16px; font: 700 12px 'Inter', sans-serif; letter-spacing: .04em; cursor: pointer; }
+    .msc-langbtn:hover { background: rgba(255,255,255,.22); }
+    .msc-note { align-self: center; max-width: 92%; text-align: center; font-size: 10.5px; line-height: 1.4; color: #7a7a7a; margin: 0 0 4px; }
     .msc-agents { display: flex; gap: 12px; width: 100%; }
     .msc-agent-card { flex: 1; background: #fff; border: 1.5px solid #E0E0E0; border-radius: 14px; padding: 14px 8px 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 8px; font: 700 14px 'Inter', sans-serif; color: #0B1F3A; transition: border-color .15s ease, background .15s ease; }
     .msc-agent-card:hover { border-color: #C9A14A; background: #FAF7F0; }
@@ -220,7 +226,7 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
   wrapper.innerHTML = `
     <div class="msc-tooltip" id="mscTooltip">Need help? Chat with us</div>
     <button class="msc-bubble" id="mscBubble" type="button" aria-label="Open chat" aria-expanded="false" aria-controls="mscWindow">
-      ${AVATAR_ICON}
+      <span id="mscBubbleFace" style="display:contents">${AVATAR_ICON}</span>
       <div class="msc-badge" aria-hidden="true">${checkBadge}</div>
     </button>
 
@@ -231,23 +237,9 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
           <strong id="mscName">${BOT_NAME}</strong>
           <div class="msc-subtitle" id="mscSub">${BOT_SUBTITLE}</div>
         </div>
+        <button class="msc-langbtn" id="mscLangBtn" type="button">HT</button>
         <button class="msc-switch" id="mscSwitch" type="button" hidden>⇄</button>
         <button class="msc-close" id="mscClose" type="button" aria-label="Close chat">&times;</button>
-      </div>
-
-      <div class="msc-lang-screen" id="mscLangScreen">
-        <p>Which language would you like to chat in?<br>Nan ki lang ou vle chat la?</p>
-        <button class="msc-lang-btn" data-lang="en">🇺🇸 English</button>
-        <button class="msc-lang-btn" data-lang="ht">🇭🇹 Kreyòl Ayisyen</button>
-      </div>
-
-      <div class="msc-lang-screen" id="mscAgentScreen" style="display:none">
-        <p id="mscAgentIntro"></p>
-        <div class="msc-agents">
-          <button class="msc-agent-card" data-agent="Mike" type="button"></button>
-          <button class="msc-agent-card" data-agent="Jane" type="button"></button>
-        </div>
-        <p class="msc-fiction" id="mscFiction"></p>
       </div>
 
       <div class="msc-body" id="mscBody"></div>
@@ -269,13 +261,18 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
   document.body.appendChild(wrapper);
 
   // ---------- 3. LOGIC ----------
+  // The chat opens straight away in the visitor's language: the one they picked in the chat before, else the site's current language.
   let lang = "en";
+  try {
+    const savedLang = localStorage.getItem("msc-lang") || localStorage.getItem("me-shield-lang");
+    if (savedLang === "ht" || savedLang === "en") lang = savedLang;
+    else if (document.documentElement.lang === "ht") lang = "ht";
+  } catch (e) { if (document.documentElement.lang === "ht") lang = "ht"; }
   let history = [];
 
   const bubble = document.getElementById("mscBubble");
   const win = document.getElementById("mscWindow");
   const closeBtn = document.getElementById("mscClose");
-  const langScreen = document.getElementById("mscLangScreen");
   const body = document.getElementById("mscBody");
   const inputRow = document.getElementById("mscInputRow");
   const input = document.getElementById("mscInput");
@@ -292,8 +289,12 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
     en: {
       chips: ["Tax preparation", "Insurance quote", "Immigration forms", "Infinite Banking (IBC)", "Talk to Miguelson"],
       greeting: n => `Hi there! I'm Agent ${n}, ME Shield's AI assistant. I can help with Insurance, Tax Prep, Business Filing, Immigration Forms, or Infinite Banking (IBC), anytime, day or night. What can I help with?`,
-      pick: "Who would you like to chat with?",
-      fiction: "Mike and Jane are fictional names, and their pictures are AI-generated. They are our AI assistants, not real people. You can switch at any time.",
+      placeholder: "Type your message...",
+      langNow: "You can switch language with the EN/HT button.",
+      langSwitched: "Now chatting in English.",
+      langLabel: "Switch to Kreyòl Ayisyen",
+      tip: n => `Hi! I'm Agent ${n}. Need help? Chat with me`,
+      fiction: "Mike and Jane are fictional names with AI-generated pictures. They are AI assistants, not real people.",
       agentTitle: n => `Agent ${n}`,
       agentRole: "AI assistant",
       switchTo: n => `Switch to Agent ${n}`,
@@ -305,8 +306,12 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
     ht: {
       chips: ["Preparasyon taks", "Kotasyon asirans", "Fòm imigrasyon", "Infinite Banking (IBC)", "Pale ak Miguelson"],
       greeting: n => `Bonjou! Mwen se Ajan ${n}, asistan AI ME Shield la. Mwen ka ede w ak Asirans, Preparasyon Taks, Anrejistreman Biznis, Fòm Imigrasyon, oswa Infinite Banking (IBC), nenpòt lè. Kijan mwen ka ede w?`,
-      pick: "Ak ki moun ou ta renmen pale?",
-      fiction: "Mike ak Jane se non fiktif, e foto yo kreye ak AI. Yo se asistan AI nou yo, yo pa vrè moun. Ou ka chanje nenpòt lè.",
+      placeholder: "Ekri mesaj ou...",
+      langNow: "Ou ka chanje lang ak bouton EN/HT a.",
+      langSwitched: "Kounye a n ap pale an Kreyòl Ayisyen.",
+      langLabel: "Switch to English",
+      tip: n => `Bonjou! Mwen se Ajan ${n}. Bezwen èd? Pale avè m`,
+      fiction: "Mike ak Jane se non fiktif, ak foto kreye ak AI. Yo se asistan AI, yo pa vrè moun.",
       agentTitle: n => `Ajan ${n}`,
       agentRole: "Asistan AI",
       switchTo: n => `Chanje pou Ajan ${n}`,
@@ -343,6 +348,7 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
     win.classList.toggle("msc-open");
     bubble.setAttribute("aria-expanded", win.classList.contains("msc-open") ? "true" : "false");
     if (win.classList.contains("msc-open")) {
+      startChat();
       stopWaving();
       // Count once per visit, not once per click. Before this, closing and
       // reopening the widget during the same visit added 1 to the dashboard
@@ -380,14 +386,12 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
     tooltip.addEventListener("click", () => {
       tooltip.classList.remove("msc-show");
       win.classList.add("msc-open");
+      startChat();
       stopWaving();
       try { sessionStorage.setItem("msc-opened", "1"); } catch (e) {}
     });
   }
 
-  document.querySelectorAll(".msc-lang-btn").forEach(btn => {
-    btn.addEventListener("click", () => pickLang(btn.dataset.lang));
-  });
 
   // Mike (man) and Jane (woman) are two names for the same AI assistant. The visitor picks one; the choice is remembered
   // and can be changed with the ⇄ button. Set AGENT_CHOICE to false to keep one agent only (Mike).
@@ -405,47 +409,58 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
       test.src = img.dataset.photo;
     });
   }
+  const bubbleFace = document.getElementById("mscBubbleFace");
+  const langBtn = document.getElementById("mscLangBtn");
+  const inputEl = document.getElementById("mscInput");
   function applyAgent() {
-    const a = AGENTS[agent], t = TEXT[lang];
+    const a = AGENTS[agent], t = TEXT[lang], o = AGENTS[other()];
     nameEl.textContent = t.agentTitle(a.name);
     subEl.textContent = t.agentRole;
     avatarEl.innerHTML = agentImg(a, "msc-avatar-img");
     upgradePhotos(avatarEl);
+    // The launcher shows the agent's face, so the visitor meets the agent before opening the chat.
+    bubbleFace.innerHTML = agentImg(a, "msc-bubble-img");
+    upgradePhotos(bubbleFace);
+    bubble.setAttribute("aria-label", (lang === "ht" ? "Louvri chat ak " : "Open chat with ") + t.agentTitle(a.name));
     switchBtn.hidden = !AGENT_CHOICE;
-    switchBtn.setAttribute("aria-label", t.switchTo(other()));
-    switchBtn.title = t.switchTo(other());
+    switchBtn.innerHTML = agentImg(o, "");
+    upgradePhotos(switchBtn);
+    switchBtn.setAttribute("aria-label", t.switchTo(o.name));
+    switchBtn.title = t.switchTo(o.name);
+    const tip = document.getElementById("mscTooltip");
+    if (tip) tip.textContent = t.tip(a.name);
+  }
+  function applyLang() {
+    const t = TEXT[lang];
+    inputEl.placeholder = t.placeholder;
+    disc.textContent = t.disclaimer;
+    document.getElementById("mscContactLink").textContent = t.contact;
+    langBtn.textContent = lang === "ht" ? "EN" : "HT";
+    langBtn.setAttribute("aria-label", t.langLabel);
+    langBtn.title = t.langLabel;
+    const chips = document.getElementById("mscChips");
+    if (chips) { chips.remove(); showChips(); }
+    applyAgent();
   }
 
-  function pickLang(l) {
-    lang = l;
-    langScreen.style.display = "none";
-    let chosen = false;
-    try { chosen = !!localStorage.getItem("msc-agent"); } catch (e) {}
-    if (!AGENT_CHOICE || chosen) { startChat(); return; }
-    document.getElementById("mscAgentIntro").textContent = TEXT[lang].pick;
-    document.getElementById("mscFiction").textContent = TEXT[lang].fiction;
-    agentScreen.querySelectorAll(".msc-agent-card").forEach(card => {
-      const a = AGENTS[card.dataset.agent];
-      card.innerHTML = agentImg(a, "") + "<span>" + TEXT[lang].agentTitle(a.name) + "</span><small>" + TEXT[lang].agentRole + "</small>";
-      upgradePhotos(card);
-      card.onclick = () => { agent = card.dataset.agent; try { localStorage.setItem("msc-agent", agent); } catch (e) {} startChat(); };
-    });
-    agentScreen.style.display = "flex";
-  }
-
+  let started = false;
   function startChat() {
-    agentScreen.style.display = "none";
+    if (started) return;
+    started = true;
     body.classList.add("msc-open");
     inputRow.classList.add("msc-open");
     footer.classList.add("msc-open");
-    disc.textContent = TEXT[lang].disclaimer;
-    document.getElementById("mscContactLink").textContent = TEXT[lang].contact;
-    applyAgent();
+    applyLang();
+    const fic = document.createElement("div");
+    fic.className = "msc-note";
+    fic.id = "mscFicNote";
+    fic.textContent = TEXT[lang].fiction;
+    body.appendChild(fic);
     const hello = TEXT[lang].greeting(AGENTS[agent].name);
     addMessage(hello, "bot");
     history.push({ role: "assistant", content: hello });
     showChips();
-    input.focus();
+    body.scrollTop = 0;
   }
 
   switchBtn.addEventListener("click", () => {
@@ -457,6 +472,22 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
     history.push({ role: "assistant", content: note });
     input.focus();
   });
+
+  langBtn.addEventListener("click", () => {
+    lang = lang === "ht" ? "en" : "ht";
+    try { localStorage.setItem("msc-lang", lang); } catch (e) {}
+    applyLang();
+    const fic = document.getElementById("mscFicNote"); if (fic) fic.textContent = TEXT[lang].fiction;
+    const note = TEXT[lang].langSwitched;
+    addMessage(note, "bot");
+    history.push({ role: "assistant", content: note });
+    input.focus();
+  });
+
+  // The agent's face is on the launcher from the first moment, before the chat is opened.
+  applyAgent();
+  applyLang();
+  started = false;
 
   // Quick replies under the greeting: one tap sends the question. They disappear once the visitor starts typing or taps one.
   function showChips() {
