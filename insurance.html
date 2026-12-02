@@ -634,7 +634,6 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
               <option value="">-- Select --</option>
               <option value="term-10">Term Life 10 Years</option>
               <option value="term-20">Term Life 20 Years</option>
-              <option value="whole">Whole Life Insurance</option>
               <option value="health">Health Insurance</option>
               <option value="auto">Auto Insurance</option>
               <option value="home">Home Insurance</option>
@@ -712,6 +711,11 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
             <input type="number" class="form-input" id="health-age" placeholder="e.g. 35" min="18" max="75" value="35"/>
           </div>
           <div class="form-group">
+            <label class="form-label en" for="health-zip">ZIP Code</label>
+            <label class="form-label ht" for="health-zip">Kòd ZIP</label>
+            <input type="text" class="form-input" id="health-zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" placeholder="e.g. 32703" aria-describedby="zip-note"/>
+          </div>
+          <div class="form-group">
             <label class="form-label en">Tobacco Use</label>
             <label class="form-label ht">Itilizasyon Tabak</label>
             <select class="form-select" id="health-smoker">
@@ -737,6 +741,11 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
             <label class="form-label en">Your Age</label>
             <label class="form-label ht">Laj Ou</label>
             <input type="number" class="form-input" id="auto-age" placeholder="e.g. 35" min="16" max="90" value="35"/>
+          </div>
+          <div class="form-group">
+            <label class="form-label en" for="auto-zip">ZIP Code</label>
+            <label class="form-label ht" for="auto-zip">Kòd ZIP</label>
+            <input type="text" class="form-input" id="auto-zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" placeholder="e.g. 32703" aria-describedby="zip-note"/>
           </div>
           <div class="form-group">
             <label class="form-label en">Driving Record</label>
@@ -853,8 +862,8 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
         <a href="/book" class="btn-gold ht" style="margin-top:24px;display:inline-block;">Rezève Konsiltasyon Gratis</a>
       </div>
 
-      <div class="calc-disclaimer en">* This is a planning estimate—not a carrier quote, offer, or guarantee of what you will pay. Final premiums depend on the carrier, state, coverage, deductibles and applicable risk factors. Life products also depend on age, sex, tobacco use, health history and underwriting. Marketplace health pricing may change with location, age, tobacco use, household enrollment, plan category, income and available tax credits; Marketplace plans do not rate based on sex or medical history. Only a completed carrier or Marketplace application can provide a final price.</div>
-      <div class="calc-disclaimer ht">* Sa a se yon estimasyon planifikasyon—li pa yon quote carrier, yon òf, ni yon garanti sou sa w ap peye. Prim final la depann de carrier la, eta a, kouvèti a, deductible yo ak faktè risk. Pou asirans lavi, laj, sèks, tabak, istwa sante ak underwriting afekte pri a. Pou Marketplace sante, zòn, laj, tabak, kantite moun, kategori plan, revni ak kredi taks ka chanje pri a; Marketplace pa fikse pri selon sèks oswa istwa medikal. Se yon aplikasyon konplè sèlman ki ka bay pri final la.</div>
+      <div class="calc-disclaimer en">* This is a planning estimate—not a carrier quote, offer, or guarantee of what you will pay. Your ZIP code adjusts only an approximate Florida area factor; ZIP codes outside Florida are not priced yet. Final premiums depend on the carrier, state, coverage, deductibles and applicable risk factors. Life products also depend on age, sex, tobacco use, health history and underwriting. Marketplace health pricing may change with location, age, tobacco use, household enrollment, plan category, income and available tax credits; Marketplace plans do not rate based on sex or medical history. Only a completed carrier or Marketplace application can provide a final price.</div>
+      <div class="calc-disclaimer ht">* Sa a se yon estimasyon planifikasyon—li pa yon quote carrier, yon òf, ni yon garanti sou sa w ap peye. Kòd ZIP ou a ajiste sèlman yon faktè apwoksimatif pou zòn Florida; kòd ZIP andeyò Florida pa gen pri ankò. Prim final la depann de carrier la, eta a, kouvèti a, deductible yo ak faktè risk. Pou asirans lavi, laj, sèks, tabak, istwa sante ak underwriting afekte pri a. Pou Marketplace sante, zòn, laj, tabak, kantite moun, kategori plan, revni ak kredi taks ka chanje pri a; Marketplace pa fikse pri selon sèks oswa istwa medikal. Se yon aplikasyon konplè sèlman ki ka bay pri final la.</div>
     </div>
   </div>
 </section>
@@ -1231,7 +1240,7 @@ function toggleCovFields() {
   document.getElementById('tier-wrap').style.display = t==='health' ? 'flex' : 'none';
 
   // Show only the Step 2 field group that matches the chosen coverage type
-  const isLife = (t==='term-10'||t==='term-20'||t==='whole');
+  const isLife = (t==='term-10'||t==='term-20');
   document.getElementById('fields-life').style.display  = isLife ? 'grid' : 'none';
   document.getElementById('fields-health').style.display = t==='health' ? 'grid' : 'none';
   document.getElementById('fields-auto').style.display   = t==='auto' ? 'grid' : 'none';
@@ -1291,6 +1300,34 @@ const TERM20_RATE = [[25,.050],[30,.056],[35,.072],[40,.096],[45,.140],[50,.200]
 const ACA_AGE = {21:1,22:1,23:1,24:1,25:1.004,26:1.024,27:1.048,28:1.087,29:1.119,30:1.135,31:1.159,32:1.183,33:1.198,34:1.214,35:1.222,36:1.230,37:1.238,38:1.246,39:1.262,40:1.278,41:1.302,42:1.325,43:1.357,44:1.397,45:1.444,46:1.5,47:1.563,48:1.635,49:1.706,50:1.786,51:1.865,52:1.952,53:2.04,54:2.135,55:2.23,56:2.333,57:2.437,58:2.548,59:2.603,60:2.714,61:2.81,62:2.873,63:2.952,64:3};
 const acaAge = age => ACA_AGE[Math.max(21, Math.min(64, Math.round(age)))];
 
+// ZIP code: health and auto prices depend on where the person lives, so the estimate asks for it.
+// Florida ZIPs get an approximate regional factor (published Florida auto averages run from about $186 a month in Tallahassee to about $315 in Miami and Tampa).
+// A ZIP outside Florida gets no regional change, and Miguelson confirms the real price.
+function zipFactor(zip) {
+  const z = parseInt(zip.slice(0,3), 10);
+  if (z < 320 || z > 349) return 1;
+  if (z >= 330 && z <= 333) return 1.2;
+  if (z === 334) return 1.1;
+  if ((z >= 335 && z <= 338) || z === 346) return 1.15;
+  if (z === 327 || z === 328 || z === 347 || z === 342) return 1.05;
+  if (z >= 323 && z <= 325) return 0.78;
+  if (z === 320 || z === 321 || z === 322 || z === 326 || z === 344) return 0.9;
+  return 1;
+}
+function readZip(id) {
+  const input = document.getElementById(id);
+  const zip = (input.value || '').trim();
+  let err = document.getElementById(id + '-err');
+  if (!err) { err = document.createElement('div'); err.id = id + '-err'; err.setAttribute('role', 'alert'); err.style.cssText = 'color:#b42318;font-size:.78rem;margin-top:6px;display:none;'; input.parentNode.appendChild(err); }
+  if (!/^\d{5}$/.test(zip)) {
+    err.textContent = document.body.classList.contains('lang-ht') ? 'Antre yon kòd ZIP 5 chif.' : 'Enter your 5-digit ZIP code.';
+    err.style.display = 'block'; input.setAttribute('aria-invalid', 'true'); input.focus();
+    return null;
+  }
+  err.style.display = 'none'; input.removeAttribute('aria-invalid');
+  return zip;
+}
+
 function calcAndShow() {
   const type = document.getElementById('ins-type').value;
   let min, max;
@@ -1301,23 +1338,23 @@ function calcAndShow() {
     return;
   }
 
-  if (type==='term-10' || type==='term-20' || type==='whole') {
+  let zip = '';
+  if (type==='health' || type==='auto') {
+    zip = readZip(type + '-zip');
+    if (!zip) return;                       // stay on step 2 until the ZIP code is valid
+  }
+
+  if (type==='term-10' || type==='term-20') {
     // LIFE INSURANCE
     const age    = parseInt(document.getElementById('life-age').value)||35;
     const cov    = parseInt(document.getElementById('ins-cov').value)||250000;
     const smoker = document.getElementById('life-smoker').value==='yes';
     const health = document.getElementById('life-health').value;
     const hM = health==='excellent'?0.88:health==='good'?1.0:1.22;
-    if(type==='term-10'||type==='term-20'){
-      // Term: age curve from published averages. A 10-year term costs about 78% of a 20-year term. Smokers pay about 2.6 times as much.
-      const perK = interpRate(TERM20_RATE, age) * (type==='term-10'?0.78:1) * hM * (smoker?2.6:1);
-      min=Math.max(type==='term-10'?12:15, Math.round((cov/1000)*perK*0.82));
-      max=Math.max(min+4, Math.round((cov/1000)*perK*1.18));
-    } else {
-      const aM = age<30?0.72:age<40?1.0:age<50?1.52:age<60?2.3:3.4;
-      const bM = aM*hM*(smoker?1.55:1.0);
-      min=Math.max(45,Math.round((cov/1000)*0.78*bM*0.82));max=Math.round((cov/1000)*0.78*bM*1.18);
-    }
+    // Term: age curve from published averages. A 10-year term costs about 78% of a 20-year term. Smokers pay about 2.6 times as much.
+    const perK = interpRate(TERM20_RATE, age) * (type==='term-10'?0.78:1) * hM * (smoker?2.6:1);
+    min=Math.max(type==='term-10'?12:15, Math.round((cov/1000)*perK*0.82));
+    max=Math.max(min+4, Math.round((cov/1000)*perK*1.18));
 
   } else if (type==='health') {
     // HEALTH INSURANCE — ACA plans don't medically underwrite, so age/smoking/tier drive price
@@ -1331,8 +1368,9 @@ function calcAndShow() {
     const aM = acaAge(age)/acaAge(40);
     const sM = smoker?1.4:1.0;
     const depM = 1 + (deps*0.65);
-    min=Math.round(base40[0]*aM*sM*depM);
-    max=Math.round(base40[1]*aM*sM*depM);
+    const zM = 1 + (zipFactor(zip) - 1) * 0.4;   // Marketplace prices vary less by area than car insurance does
+    min=Math.round(base40[0]*aM*sM*depM*zM);
+    max=Math.round(base40[1]*aM*sM*depM*zM);
 
   } else if (type==='auto') {
     // AUTO INSURANCE
@@ -1346,8 +1384,9 @@ function calcAndShow() {
     const vehM = vehAge<3?1.15:vehAge<8?1.0:0.88;
     const useM = use==='business'?1.25:1.0;
     // Full-coverage planning range. Florida full coverage averages roughly $230 to $325 a month (Experian, Bankrate, NerdWallet 2026); minimum coverage about $90.
-    min=Math.round(195*ageM*recM*vehM*useM);
-    max=Math.round(365*ageM*recM*vehM*useM);
+    const zM = zipFactor(zip);
+    min=Math.round(195*ageM*recM*vehM*useM*zM);
+    max=Math.round(365*ageM*recM*vehM*useM*zM);
 
   } else if (type==='home') {
     // HOME INSURANCE
@@ -1379,12 +1418,12 @@ function submitLead() {
   if(!name||!email||!phone){alert('Please enter your name, email, and phone number.');return;}
 
   let details = '';
-  if (type==='term-10'||type==='term-20'||type==='whole') {
+  if (type==='term-10'||type==='term-20') {
     details = 'Age: '+document.getElementById('life-age').value+', Health: '+document.getElementById('life-health').value+', Smoker: '+document.getElementById('life-smoker').value+', Coverage: $'+document.getElementById('ins-cov').value;
   } else if (type==='health') {
-    details = 'Age: '+document.getElementById('health-age').value+', Smoker: '+document.getElementById('health-smoker').value+', People on plan: '+document.getElementById('health-deps').value+', Tier: '+document.getElementById('health-tier').value;
+    details = 'Age: '+document.getElementById('health-age').value+', ZIP: '+document.getElementById('health-zip').value+', Smoker: '+document.getElementById('health-smoker').value+', People on plan: '+document.getElementById('health-deps').value+', Tier: '+document.getElementById('health-tier').value;
   } else if (type==='auto') {
-    details = 'Age: '+document.getElementById('auto-age').value+', Driving record: '+document.getElementById('auto-record').value+', Vehicle year: '+document.getElementById('auto-year').value+', Use: '+document.getElementById('auto-use').value;
+    details = 'Age: '+document.getElementById('auto-age').value+', ZIP: '+document.getElementById('auto-zip').value+', Driving record: '+document.getElementById('auto-record').value+', Vehicle year: '+document.getElementById('auto-year').value+', Use: '+document.getElementById('auto-use').value;
   } else if (type==='home') {
     details = 'Home value: $'+document.getElementById('home-value').value+', Year built: '+document.getElementById('home-year').value+', Claims: '+document.getElementById('home-claims').value;
   }
