@@ -179,7 +179,9 @@ def main():
     sitemap.write_text(xml)
     share=ROOT/'.github/editorial/sharing'; share.mkdir(exist_ok=True)
     image_url=ORIGIN+'/'+a['image']
-    payload={'article_url':url,'published_at':a['published_at'],'google_business_profile':{'status':'prepared_not_posted','button':'LEARN_MORE','url':url+'?utm_source=google&utm_medium=organic&utm_campaign=blog','image_url':image_url,'copy':a['gbp']},'client_email':{'status':'not_sent_automation_unverified','subject':a['title'],'intro':a['description'],'url':url,'sender':'info@meshieldfinancial.com','audience':'Confirmed opted-in subscribers only; honor unsubscribes; use the existing verified automation only.'}}
+    def tagged(source,medium): return f"{url}?utm_source={source}&utm_medium={medium}&utm_campaign={a['slug'][:40]}"  # campaign = the article's address, same rule as the team portal's article links
+    social_links={'facebook':tagged('facebook','social'),'linkedin':tagged('linkedin','social'),'x':tagged('x','social'),'instagram_bio':tagged('instagram','bio'),'tiktok_bio':tagged('tiktok','bio'),'whatsapp':tagged('whatsapp','message'),'buffer_other':tagged('buffer','social')}
+    payload={'article_url':url,'published_at':a['published_at'],'social_links':social_links,'google_business_profile':{'status':'prepared_not_posted','button':'LEARN_MORE','url':tagged('google-business','social'),'image_url':image_url,'copy':a['gbp']},'client_email':{'status':'not_sent_automation_unverified','subject':a['title'],'intro':a['description'],'url':tagged('email','newsletter'),'sender':'info@meshieldfinancial.com','audience':'Confirmed opted-in subscribers only; honor unsubscribes; use the existing verified automation only.'}}
     (share/(a['slug']+'.json')).write_text(json.dumps(payload,ensure_ascii=False,indent=2)+'\n')
     QUEUE.write_text(json.dumps(articles,ensure_ascii=False,indent=2)+'\n'); update_rss(a)
     print('Published one article: '+url)
