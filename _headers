@@ -27,3 +27,9 @@
 
 /trump-account
   Link: <https://meshieldfinancial.com/trump-account>; rel="canonical"
+
+/chatbot-widget.js
+  Cache-Control: no-cache
+
+/shared.js
+  Cache-Control: no-cache

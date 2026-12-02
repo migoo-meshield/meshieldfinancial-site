@@ -108,7 +108,7 @@ def render_article(a):
 <section class="article-sources">{both('h2','Sources and further reading','Sous ak lòt lekti')}{both('p','Source review: '+a['source_checked']+'. Verify current official guidance before acting.','Dat revizyon sous: '+a['source_checked']+'. Verifye gid ofisyèl aktyèl anvan ou aji.')}<ol>{source_links}</ol></section>
 <div class="share-row">{both('a','Share by email','Pataje pa imel',f'href="mailto:?subject={esc(a["title"]["en"])}&amp;body={url}"')}{both('a','Share on WhatsApp','Pataje sou WhatsApp',f'href="https://wa.me/?text={url}" rel="noopener"')}</div>
 <div class="article-cta">{both('h3','Have a question about your next step?','Ou gen yon kestyon sou pwochen etap ou?')}{both('p','Talk with ME Shield in English or Haitian Creole.','Pale ak ME Shield an Anglè oswa Kreyòl Ayisyen.')}<a class="btn btn-gold" href="https://connect.meshieldfinancial.com">{both('span','Contact ME Shield','Kontakte ME Shield')}</a><p><a style="color:white" href="tel:+14072672652">+1 (407) 267-2652</a> · <a style="color:white" href="mailto:info@meshieldfinancial.com">info@meshieldfinancial.com</a></p></div>
-</article></div></section></main>{footer}<script src="/shared.js"></script><script src="/chatbot-widget.js"></script></body></html>'''
+</article></div></section></main>{footer}<script src="/shared.js?v=20261202-bot"></script><script src="/chatbot-widget.js?v=20261202-bot"></script></body></html>'''
 
 def card(a):
     # The freshly published article is always the new sitewide "Latest" —

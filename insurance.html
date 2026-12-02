@@ -774,6 +774,11 @@ footer{background:var(--navy);border-top:1px solid rgba(255,255,255,.06);padding
         <!-- HOME INSURANCE FIELDS -->
         <div class="calc-grid" id="fields-home" style="display:none;">
           <div class="form-group">
+            <label class="form-label en" for="home-zip">ZIP Code</label>
+            <label class="form-label ht" for="home-zip">Kòd ZIP</label>
+            <input type="text" class="form-input" id="home-zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" pattern="[0-9]{5}" placeholder="e.g. 32703"/>
+          </div>
+          <div class="form-group">
             <label class="form-label en">Estimated Home Value</label>
             <label class="form-label ht">Valè Estime Kay</label>
             <input type="number" class="form-input" id="home-value" placeholder="e.g. 300000" min="50000" max="2000000" step="10000" value="300000"/>
@@ -1314,6 +1319,19 @@ function zipFactor(zip) {
   if (z === 320 || z === 321 || z === 322 || z === 326 || z === 344) return 0.9;
   return 1;
 }
+// Home: Florida premiums depend heavily on the coast and the county. Coarse factors by ZIP area; other states are not adjusted.
+function homeZipFactor(zip) {
+  const z = parseInt(zip.slice(0,3), 10);
+  if (z < 320 || z > 349) return 1;
+  if (z >= 330 && z <= 334) return 1.4;                   // Miami, Fort Lauderdale, Palm Beach
+  if (z === 339 || z === 341 || z === 342) return 1.2;    // Southwest Florida and Sarasota
+  if (z >= 335 && z <= 338 || z === 346) return 1.15;     // Tampa Bay area
+  if (z === 329 || z === 349) return 1.1;                 // Space Coast and Treasure Coast
+  if (z === 327 || z === 328 || z === 347) return 0.95;   // Orlando area, inland
+  if (z >= 323 && z <= 325) return 0.85;                  // Tallahassee and Panhandle
+  if (z === 320 || z === 321 || z === 322 || z === 326 || z === 344) return 0.9;
+  return 1;
+}
 function readZip(id) {
   const input = document.getElementById(id);
   const zip = (input.value || '').trim();
@@ -1339,7 +1357,7 @@ function calcAndShow() {
   }
 
   let zip = '';
-  if (type==='health' || type==='auto') {
+  if (type==='health' || type==='auto' || type==='home') {
     zip = readZip(type + '-zip');
     if (!zip) return;                       // stay on step 2 until the ZIP code is valid
   }
@@ -1398,8 +1416,9 @@ function calcAndShow() {
     const claimM = claims==='none'?1.0:claims==='one'?1.25:1.55;
     // Florida home premiums vary a lot by county, roof age and insurer (published averages for $300,000 of dwelling coverage run from about $1,700 to $8,500 a year),
     // so this range is wide on purpose.
-    min=Math.round((value/1000)*0.55*ageM*claimM);
-    max=Math.round((value/1000)*1.5*ageM*claimM);
+    const zM = homeZipFactor(zip);
+    min=Math.round((value/1000)*0.55*ageM*claimM*zM);
+    max=Math.round((value/1000)*1.5*ageM*claimM*zM);
   }
 
   document.getElementById('result-range').textContent='$'+min+' – $'+max+' / mo';
@@ -1425,7 +1444,7 @@ function submitLead() {
   } else if (type==='auto') {
     details = 'Age: '+document.getElementById('auto-age').value+', ZIP: '+document.getElementById('auto-zip').value+', Driving record: '+document.getElementById('auto-record').value+', Vehicle year: '+document.getElementById('auto-year').value+', Use: '+document.getElementById('auto-use').value;
   } else if (type==='home') {
-    details = 'Home value: $'+document.getElementById('home-value').value+', Year built: '+document.getElementById('home-year').value+', Claims: '+document.getElementById('home-claims').value;
+    details = 'ZIP: '+document.getElementById('home-zip').value+', Home value: $'+document.getElementById('home-value').value+', Year built: '+document.getElementById('home-year').value+', Claims: '+document.getElementById('home-claims').value;
   }
 
   // Brevo requires a 10-digit US number with no punctuation, prefixed with country code
@@ -1495,9 +1514,9 @@ function submitReview() {
 </script>
 
 <script src="/marketing-source.js?v=20260914-carousel-social" defer></script>
-<script src="/shared.js?v=20261113-polish2"></script>
+<script src="/shared.js?v=20261202-bot"></script>
 <script src="/service-pages.js?v=20260904-reviews"></script>
-<script src="chatbot-widget.js"></script>
+<script src="chatbot-widget.js?v=20261202-bot"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){});}</script>
 </body>
 </html>

@@ -425,7 +425,7 @@ function loadChatbot() {
   if (document.querySelector('script[src*="chatbot-widget.js"]')) return;
   const s = document.createElement('script');
   // Versioned, or the widget's changes never reach a browser that has it cached.
-  s.src = '/chatbot-widget.js?v=20260914-social-hours';
+  s.src = '/chatbot-widget.js?v=20261202-bot';
   s.defer = true;
   document.body.appendChild(s);
 }
