@@ -169,8 +169,8 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
     .msc-sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
 
     /* ---- 2026-12 design pass: roomier window, clearer header, quick replies, phone sheet, focus and motion ---- */
-    .msc-window { width: 372px; height: 560px; max-height: calc(100vh - 120px); border-radius: 18px; border: 1px solid rgba(11,31,58,.08); box-shadow: 0 18px 50px rgba(11,31,58,.28); }
-    .msc-header { background: linear-gradient(135deg, #0B1F3A 0%, #16345f 100%); border-bottom: 3px solid #C9A14A; padding: 18px 16px 16px; }
+    .msc-window { width: 330px; height: 440px; max-height: calc(100vh - 120px); border-radius: 18px; border: 1px solid rgba(11,31,58,.08); box-shadow: 0 18px 50px rgba(11,31,58,.28); }
+    .msc-header { background: linear-gradient(135deg, #0B1F3A 0%, #16345f 100%); border-bottom: 3px solid #C9A14A; padding: 12px 14px 11px; }
     .msc-avatar { width: 42px; height: 42px; background: rgba(201,161,74,.18); box-shadow: inset 0 0 0 1.5px rgba(201,161,74,.55); }
     .msc-title strong { font-family: Georgia, 'Times New Roman', serif; font-size: 16px; letter-spacing: .1px; }
     .msc-subtitle { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #C7D2E4; }
@@ -191,7 +191,7 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
     .msc-window button:focus-visible, .msc-bubble:focus-visible, .msc-input-row input:focus-visible, .msc-contact-link:focus-visible { outline: 3px solid #C9A14A; outline-offset: 2px; }
     @media (max-width: 520px) {
       /* A phone keeps the same corner window as a computer, just sized to fit above the chat button. */
-      .msc-window { right: 12px; bottom: 88px; width: calc(100vw - 24px); max-width: 380px; height: min(540px, calc(100vh - 110px)); max-height: calc(100vh - 110px); border-radius: 16px; }
+      .msc-window { right: 12px; bottom: 84px; width: calc(100vw - 24px); max-width: 320px; height: min(420px, 62vh); max-height: calc(100vh - 110px); border-radius: 16px; }
       .msc-input-row input { font-size: 16px; }
     }
     .msc-avatar { overflow: hidden; padding: 0; }
@@ -293,7 +293,7 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
       chips: ["Tax preparation", "Insurance quote", "Immigration forms", "Infinite Banking (IBC)", "Talk to Miguelson"],
       greeting: n => `Hi there! I'm Agent ${n}, ME Shield's AI assistant. I can help with Insurance, Tax Prep, Business Filing, Immigration Forms, or Infinite Banking (IBC), anytime, day or night. What can I help with?`,
       pick: "Who would you like to chat with?",
-      fiction: "Mike and Jane are fictional names we use for our AI assistants. They are not real people. You can switch at any time.",
+      fiction: "Mike and Jane are fictional names, and their pictures are AI-generated. They are our AI assistants, not real people. You can switch at any time.",
       agentTitle: n => `Agent ${n}`,
       agentRole: "AI assistant",
       switchTo: n => `Switch to Agent ${n}`,
@@ -306,7 +306,7 @@ const CONTACT_PHONE_LINK = "tel:+14072672652";
       chips: ["Preparasyon taks", "Kotasyon asirans", "Fòm imigrasyon", "Infinite Banking (IBC)", "Pale ak Miguelson"],
       greeting: n => `Bonjou! Mwen se Ajan ${n}, asistan AI ME Shield la. Mwen ka ede w ak Asirans, Preparasyon Taks, Anrejistreman Biznis, Fòm Imigrasyon, oswa Infinite Banking (IBC), nenpòt lè. Kijan mwen ka ede w?`,
       pick: "Ak ki moun ou ta renmen pale?",
-      fiction: "Mike ak Jane se non fiktif nou itilize pou asistan AI nou yo. Yo pa vrè moun. Ou ka chanje nenpòt lè.",
+      fiction: "Mike ak Jane se non fiktif, e foto yo kreye ak AI. Yo se asistan AI nou yo, yo pa vrè moun. Ou ka chanje nenpòt lè.",
       agentTitle: n => `Ajan ${n}`,
       agentRole: "Asistan AI",
       switchTo: n => `Chanje pou Ajan ${n}`,
