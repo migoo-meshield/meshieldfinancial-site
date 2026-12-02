@@ -906,8 +906,9 @@ function calcTax(){
   if(prior)base+=150;
   if(itin)base+=80;
   base+=(states-1)*60;
-  const min=(base*0.85*1.04).toFixed(2);
-  const max=(base*1.22*1.04).toFixed(2);
+  // The low end is the published starting fee plus the 4% adjustment, never below it. The high end leaves room for extra forms.
+  const min=(base*1.04).toFixed(2);
+  const max=(base*1.25*1.04).toFixed(2);
   document.getElementById('tax-result').textContent='$'+min+' – $'+max;
   goStep(3,3);
 }

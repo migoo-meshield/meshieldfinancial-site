@@ -1272,6 +1272,25 @@ function goStep(n) {
   document.getElementById('p'+n).classList.add('active');
 }
 
+// Planning-range tables (reviewed 2026-12-02 against published 2026 averages: Policygenius, ValuePenguin, Guardian, Benzinga for term life;
+// KFF/Becker's for Florida Marketplace premiums; Experian, Bankrate, NerdWallet for Florida auto; Insurance.com for Florida home).
+// They are planning ranges only, never a quote, and the disclaimer under the result says so.
+function interpRate(table, age) {            // table = [[age, value], ...] sorted by age; straight-line between rows, flat past the ends
+  if (age <= table[0][0]) return table[0][1];
+  for (let i = 1; i < table.length; i++) {
+    if (age <= table[i][0]) {
+      const a = table[i-1], b = table[i], t = (age - a[0]) / (b[0] - a[0]);
+      return a[1] + (b[1] - a[1]) * t;
+    }
+  }
+  return table[table.length-1][1];
+}
+// Monthly dollars per $1,000 of coverage, 20-year term, non-smoker, good health
+const TERM20_RATE = [[25,.050],[30,.056],[35,.072],[40,.096],[45,.140],[50,.200],[55,.320],[60,.500],[65,.900],[70,1.700],[75,3.000]];
+// Federal default age curve used for Marketplace premiums (age 21 = 1.000)
+const ACA_AGE = {21:1,22:1,23:1,24:1,25:1.004,26:1.024,27:1.048,28:1.087,29:1.119,30:1.135,31:1.159,32:1.183,33:1.198,34:1.214,35:1.222,36:1.230,37:1.238,38:1.246,39:1.262,40:1.278,41:1.302,42:1.325,43:1.357,44:1.397,45:1.444,46:1.5,47:1.563,48:1.635,49:1.706,50:1.786,51:1.865,52:1.952,53:2.04,54:2.135,55:2.23,56:2.333,57:2.437,58:2.548,59:2.603,60:2.714,61:2.81,62:2.873,63:2.952,64:3};
+const acaAge = age => ACA_AGE[Math.max(21, Math.min(64, Math.round(age)))];
+
 function calcAndShow() {
   const type = document.getElementById('ins-type').value;
   let min, max;
@@ -1288,13 +1307,17 @@ function calcAndShow() {
     const cov    = parseInt(document.getElementById('ins-cov').value)||250000;
     const smoker = document.getElementById('life-smoker').value==='yes';
     const health = document.getElementById('life-health').value;
-    const aM = age<30?0.72:age<40?1.0:age<50?1.52:age<60?2.3:3.4;
     const hM = health==='excellent'?0.88:health==='good'?1.0:1.22;
-    const sM = smoker?1.55:1.0;
-    const bM = aM*hM*sM;
-    if(type==='term-10'){min=Math.max(12,Math.round((cov/1000)*0.14*bM*0.82));max=Math.round((cov/1000)*0.14*bM*1.18);}
-    else if(type==='term-20'){min=Math.max(18,Math.round((cov/1000)*0.22*bM*0.82));max=Math.round((cov/1000)*0.22*bM*1.18);}
-    else {min=Math.max(45,Math.round((cov/1000)*0.78*bM*0.82));max=Math.round((cov/1000)*0.78*bM*1.18);}
+    if(type==='term-10'||type==='term-20'){
+      // Term: age curve from published averages. A 10-year term costs about 78% of a 20-year term. Smokers pay about 2.6 times as much.
+      const perK = interpRate(TERM20_RATE, age) * (type==='term-10'?0.78:1) * hM * (smoker?2.6:1);
+      min=Math.max(type==='term-10'?12:15, Math.round((cov/1000)*perK*0.82));
+      max=Math.max(min+4, Math.round((cov/1000)*perK*1.18));
+    } else {
+      const aM = age<30?0.72:age<40?1.0:age<50?1.52:age<60?2.3:3.4;
+      const bM = aM*hM*(smoker?1.55:1.0);
+      min=Math.max(45,Math.round((cov/1000)*0.78*bM*0.82));max=Math.round((cov/1000)*0.78*bM*1.18);
+    }
 
   } else if (type==='health') {
     // HEALTH INSURANCE — ACA plans don't medically underwrite, so age/smoking/tier drive price
@@ -1302,13 +1325,14 @@ function calcAndShow() {
     const smoker = document.getElementById('health-smoker').value==='yes';
     const deps   = parseInt(document.getElementById('health-deps').value)||0;
     const tier   = document.getElementById('health-tier').value;
-    // Broad pre-subsidy planning range. Final Marketplace pricing comes from the application.
-    const base = {bronze:[175,315],silver:[225,420],gold:[310,545]}[tier]||[225,420];
-    const aM = age>50?1.5:age>35?1.15:1;
-    const sM = smoker?1.3:1.0;
-    const depM = 1 + (deps*0.7);
-    min=Math.round(base[0]*aM*sM*depM);
-    max=Math.round(base[1]*aM*sM*depM);
+    // Broad pre-subsidy planning range for ONE adult aged 40 (Florida 2026 benchmark silver averages about $683 a month; the lowest bronze about $505),
+    // scaled by the federal age curve. Final Marketplace pricing comes from the application, and subsidies can lower what you pay.
+    const base40 = {bronze:[480,650],silver:[600,780],gold:[640,880]}[tier]||[600,780];
+    const aM = acaAge(age)/acaAge(40);
+    const sM = smoker?1.4:1.0;
+    const depM = 1 + (deps*0.65);
+    min=Math.round(base40[0]*aM*sM*depM);
+    max=Math.round(base40[1]*aM*sM*depM);
 
   } else if (type==='auto') {
     // AUTO INSURANCE
@@ -1321,8 +1345,9 @@ function calcAndShow() {
     const vehAge = new Date().getFullYear()-year;
     const vehM = vehAge<3?1.15:vehAge<8?1.0:0.88;
     const useM = use==='business'?1.25:1.0;
-    min=Math.round(85*ageM*recM*vehM*useM);
-    max=Math.round(195*ageM*recM*vehM*useM);
+    // Full-coverage planning range. Florida full coverage averages roughly $230 to $325 a month (Experian, Bankrate, NerdWallet 2026); minimum coverage about $90.
+    min=Math.round(195*ageM*recM*vehM*useM);
+    max=Math.round(365*ageM*recM*vehM*useM);
 
   } else if (type==='home') {
     // HOME INSURANCE
@@ -1332,8 +1357,10 @@ function calcAndShow() {
     const homeAge = new Date().getFullYear()-year;
     const ageM = homeAge>30?1.25:homeAge>15?1.05:0.92;
     const claimM = claims==='none'?1.0:claims==='one'?1.25:1.55;
-    min=Math.round((value/1000)*0.32*ageM*claimM);
-    max=Math.round((value/1000)*0.52*ageM*claimM);
+    // Florida home premiums vary a lot by county, roof age and insurer (published averages for $300,000 of dwelling coverage run from about $1,700 to $8,500 a year),
+    // so this range is wide on purpose.
+    min=Math.round((value/1000)*0.55*ageM*claimM);
+    max=Math.round((value/1000)*1.5*ageM*claimM);
   }
 
   document.getElementById('result-range').textContent='$'+min+' – $'+max+' / mo';
