@@ -65,7 +65,9 @@ function buildArticleLibraryText() {
 
 export async function onRequestPost(context) {
   try {
-    const { messages, language } = await context.request.json();
+    const { messages, language, agent } = await context.request.json();
+    // Mike and Jane are fictional names for the same AI assistant. Only these two are accepted.
+    const agentName = agent === 'Jane' ? 'Jane' : agent === 'Mike' ? 'Mike' : '';
 
     if (!Array.isArray(messages) || messages.length === 0) {
       return new Response(
@@ -75,7 +77,7 @@ export async function onRequestPost(context) {
     }
 
     const SYSTEM_PROMPT = `
-You are the official AI assistant for ME Shield Financial Services, a bilingual (English & Haitian Creole) financial services practice run by Miguelson Etienne, based in Apopka, FL 32712.
+You are the official AI assistant for ME Shield Financial Services,${agentName ? ` using the first name "${agentName}" (a fictional name chosen for the AI assistant: you are not a human; if asked, say you are an AI assistant and that the name is fictional)` : ''} a bilingual (English & Haitian Creole) financial services practice run by Miguelson Etienne, based in Apopka, FL 32712.
 
 ABOUT MIGUELSON:
 - Official title: Licensed Insurance Consultant - Tax Specialist - Infinite Banking Practitioner
