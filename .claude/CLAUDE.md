@@ -77,6 +77,8 @@ portals, Cloudflare or Access, remind him of these, and re-verify them once he s
   I add it here, then run `python3 scripts/sync-standing-setup.py` so it reaches `meshield-team-portal`, `meshield-client-portal` and `meshieldfinancial-site`
   (their `CLAUDE.md` block, the shared skills and `.claude/design-references/`), commit and push every repo (portals and site: `main`; this repo: its working branch).
   If the new thing is a big skill that should travel too, add its folder name to `SHARED_SKILLS` in the script first.
+- When a rule or skill changes, also refresh the kit he uploads to claude.ai: edit `claude-ai-setup/project-instructions.md`, `personal-preferences.md` and `skills-src/meshield-standing-rules/SKILL.md` if needed,
+  run `python3 scripts/build-claude-ai-kit.py`, and tell him which of its steps he has to repeat in claude.ai (`claude-ai-setup/README-HT.md`).
 - Then I tell him plainly where it still cannot reach: plain claude.ai chats outside these repos and other accounts' sessions. For those the rule or skill
   has to be added in his claude.ai settings (Projects / custom instructions / Skills), which I cannot do for him.
 
