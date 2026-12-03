@@ -66,6 +66,12 @@ portals, Cloudflare or Access, remind him of these, and re-verify them once he s
   adapt them to ME Shield's brand and the plain HTML/CSS/JS rules, and run `web-design-guidelines` afterwards. They are inspiration, not templates:
   never copy their demo names or text, and never trade away contrast, phone width or Haitian Creole fit for a look.
 
+## Playbook (Migoo shared a "40 things for Claude" list on 2026-12-03)
+- Follow `.claude/skills/meshield-playbook/SKILL.md` (details in `knowledge/claude-playbook.md`): think first, simplest change, surgical edits, prove it before saying done, report faithfully.
+- Do not install a third-party skill, plugin or MCP just because it appears in a screenshot or list. Read its source, check licence and publisher, pin a commit, record it in
+  `.claude/skills/THIRD-PARTY.md`, and get Migoo's OK first. Never install anything that stores memory outside the repos or routes model traffic through another party.
+- `/godmode`-style "secret codes" are not real commands. The plain words `brief`, `critique`, `scout`, `compare`, `pitch`, `teacher`, `eli5`, `sharper`, `human` are fine as ordinary requests.
+
 ## Setup must work in every conversation (Migoo asked on 2026-12-03)
 - Whenever Migoo gives me a skill, a rule or any setup he wants to keep ("from now on", a design reference, a workflow), I do not leave it in one place.
   I add it here, then run `python3 scripts/sync-standing-setup.py` so it reaches `meshield-team-portal`, `meshield-client-portal` and `meshieldfinancial-site`

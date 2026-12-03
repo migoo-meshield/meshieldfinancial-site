@@ -18,6 +18,8 @@ They are inspiration, not templates: take the structure, spacing, hierarchy and 
 | Job | Use |
 |---|---|
 | Dashboard home, widget cards, progress rings, streaks, schedule lists | 01, 05 |
+| Token set, elevation, every component state | 12, 02 |
+| Learning maps and review checklists (not styling) | 09, 10, 11 |
 | Whole component library: buttons, inputs, tabs, chips, dropdown, date picker, toasts, badges, pagination, tables, empty states, tokens | 02 |
 | Settings and quick-action switches, toggles with icons, sliders | 03, 04 |
 | Premium "glass" surfaces, buttons and headers (accent, not everywhere) | 04, 03 |
@@ -74,6 +76,19 @@ Borrow only for density ideas (panel headers with small tools, feed and table la
 Dark sidebar with grouped menu, gradient KPI cards (green, blue, red, orange) with an icon disc, white content cards, line/area/bar
 charts, tickets table with initial avatars, timeline "Updates" with green markers, donut distribution, invoices table with status pills
 (Progress, Open, On hold). Borrow: initial avatars, timeline markers, status pills, light content on a dark rail.
+
+### 09 `09-frontend-project-ideas.jpg`, 10 `10-frontend-projects-roadmap.jpg`, 11 `11-web-design-skill-tree.jpg` — frontend learning maps
+Not visual targets. 09 and 10 list ten practice projects (portfolio, to-do, weather, e-commerce, dashboard, music player, landing page...) and, in 10, the
+finish line "don't stop at it works: responsive, your design, accessible, deployed, GitHub, documented" and the progression static page, interactive app, API app,
+dashboard, full application. 11 is a skill tree: design fundamentals, development skills, specialisations, tools, hosting, best practices.
+Use them as review checklists (see `knowledge/claude-playbook.md` section 4), not as styling.
+
+### 12 `12-design-system-foundations-orange.jpg` — design-system foundations (slate and orange)
+Soft-dark slate surfaces with an orange accent. Sections: Foundations (four surface states: base, raised, inset, pressed; borders 1 to 8 px; radii 4 to full; an elevation stack 0 to 4;
+spacing scale; icon weights and sizes), Controls (primary / secondary / tertiary buttons each in default, pressed-processing and disabled; text field default, focused, error with helper text;
+checkboxes, radios, switches, slider with value bubble), Navigation (tabs, breadcrumbs, pagination, stepper), Data display (cards with progress, list items, badges, avatars with status dots,
+tooltip, sortable table header), Feedback (modal, toast stack of success / info / warning, alert banner, circular and linear progress, skeleton rows and empty state).
+Borrow: the full state matrix and the elevation and surface vocabulary for a portal token set; the toast stack, skeleton rows and empty state patterns. Same cautions as 02: keep contrast.
 
 ## Notes on what to avoid
 - Do not copy the neon glow level of 03 into data-heavy pages; it hurts readability and battery on phones.
