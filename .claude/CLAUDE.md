@@ -82,6 +82,10 @@ portals, Cloudflare or Access, remind him of these, and re-verify them once he s
 - Then I tell him plainly where it still cannot reach: plain claude.ai chats outside these repos and other accounts' sessions. For those the rule or skill
   has to be added in his claude.ai settings (Projects / custom instructions / Skills), which I cannot do for him.
 
+## Keep the Portal Guide and the tour current (Migoo asked on 2026-12-03)
+- Whenever a feature of the team portal is added or changed, update `meshield-team-portal/help.html` (the Portal Guide: "What is new" and the page cards) and, if it is one of the most-used
+  features, `meshield-team-portal/tour-slides.js` (the "Take a tour" slides, English and Haitian Creole; no sound, no other file needs to change). Do this before saying the job is done.
+
 ## Always
 - **Every social post carries its attribution tag (Migoo asked on 2026-12-02).** Posts made in the team portal (Social Publishing) get a tagged link automatically.
   A post I create myself (Buffer tool, scheduled routine) must also contain one ME Shield link ending `?utm_source=<channel>&utm_medium=social&utm_campaign=<post-title-slug>`
