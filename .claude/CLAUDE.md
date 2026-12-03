@@ -85,6 +85,7 @@ portals, Cloudflare or Access, remind him of these, and re-verify them once he s
 ## Keep the Portal Guide and the tour current (Migoo asked on 2026-12-03)
 - Whenever a feature of the team portal is added or changed, update `meshield-team-portal/help.html` (the Portal Guide: "What is new" and the page cards) and, if it is one of the most-used
   features, `meshield-team-portal/tour-slides.js` (the "Take a tour" slides, English and Haitian Creole; no sound, no other file needs to change). Do this before saying the job is done.
+- When a team portal page is added or its headings, buttons or tabs change, run `node scripts/build-search-index.mjs` in `meshield-team-portal` and commit `search-index.js` (a test fails when it is stale). It feeds the portal-wide Search button.
 
 ## Always
 - **Every social post carries its attribution tag (Migoo asked on 2026-12-02).** Posts made in the team portal (Social Publishing) get a tagged link automatically.
