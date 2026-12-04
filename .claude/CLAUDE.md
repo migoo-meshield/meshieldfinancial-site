@@ -17,6 +17,11 @@ These apply to every session in this repo and to the three sibling repos
 - The portals are plain HTML, so skip the React/Next.js-only rules. Always check: light and dark theme, phone width,
   keyboard focus, form labels, Haitian Creole text.
 - Re-run it after fixing. Report the result to Migoo in one short list.
+- **Do the Impeccable hook's job by hand (Migoo chose this on 2026-12-04).** The hook stays off (`.claude/skills/THIRD-PARTY.md`: never run `/impeccable hooks on`). Instead, after UI work, when
+  `.claude/skills/impeccable` is present, run `.claude/skills/impeccable/scripts/impeccable detect --json <the files I changed>` (once, at the end, not while designing), fix what is real, and re-run.
+  Say plainly what is left and why (it reports a CSS chevron drawn with borders as a "side tab", and it cannot see theme colours for text contrast, so check those two by looking).
+  Check the same things the hook would: one spacing and radius scale, no emoji or glyph icons, no gradient text, no coloured side borders, text 4.5:1 in light and dark, one look across the pages of a workspace.
+  The skill is not copied into the three sibling repos (it is large): there, run `web-design-guidelines` only and keep the pages consistent with their neighbours.
 - Shared helpers already in place: `portal-a11y.js` (team portal) and `a11y.js` (client portal) add the skip link and
   accessible names; the focus, tap and reduced-motion rules live in `portal-theme.css` and `theme.css`.
   Do not remove them.
