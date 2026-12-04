@@ -92,6 +92,13 @@ portals, Cloudflare or Access, remind him of these, and re-verify them once he s
   features, `meshield-team-portal/tour-slides.js` (the "Take a tour" slides, English and Haitian Creole; no sound, no other file needs to change). Do this before saying the job is done.
 - When a team portal page is added or its headings, buttons or tabs change, run `node scripts/build-search-index.mjs` in `meshield-team-portal` and commit `search-index.js` (a test fails when it is stale). It feeds the portal-wide Search button.
 
+## Finance pages: explanations and printing (Migoo asked on 2026-12-04)
+- **Every question on a finance page (calculators, tax tools, business tools, Wealth360) has a short explanation under it** that says what it means and what to ask the client or where to find it,
+  in English and Haitian Creole. A new calculator field gets its explanation in `meshield-team-portal/calc-hints.js` (a test fails when one is missing). Never ship a field without one.
+- **Printing or saving a finance result is a real PDF**, never `window.print()` (it does nothing in the installed app). Use `MEReport.control(...)` (`portal-report.js`, server `functions/api/report-pdf.js`): ME Shield letterhead and logo,
+  "Prepared for" (the client), "Prepared by" (the team member), date, the inputs, the result, the notes and the disclaimer. Do not add a new print button that skips it.
+- A ready scenario for a calculator goes in its `presets` (example: Business owners, 3 owners 90% / 5% / 5% all with a W-2 job).
+
 ## Always
 - **Every social post carries its attribution tag (Migoo asked on 2026-12-02).** Posts made in the team portal (Social Publishing) get a tagged link automatically.
   A post I create myself (Buffer tool, scheduled routine) must also contain one ME Shield link ending `?utm_source=<channel>&utm_medium=social&utm_campaign=<post-title-slug>`
