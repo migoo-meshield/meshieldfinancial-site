@@ -77,6 +77,26 @@ portals, Cloudflare or Access, remind him of these, and re-verify them once he s
   `.claude/skills/THIRD-PARTY.md`, and get Migoo's OK first. Never install anything that stores memory outside the repos or routes model traffic through another party.
 - `/godmode`-style "secret codes" are not real commands. The plain words `brief`, `critique`, `scout`, `compare`, `pitch`, `teacher`, `eli5`, `sharper`, `human` are fine as ordinary requests.
 
+## Videos with the Cinematic Skill (installed 2026-12-05, Migoo asked)
+- The skill is `.claude/skills/cinematic-film` (Cinematic Skill 1.0.1, MIT, publisher exploraX, **pinned** at commit bf43556, see `PINNED.txt` and `.claude/skills/THIRD-PARTY.md`).
+  It draws narrated films from code (Skia in Python): script -> voice -> licensed images -> scene -> sound -> captions. It lives in this repo only (not in the three sibling repos);
+  for a video job from a sibling repo, work in a session on this repo. Never update it with `npx skills add` or the plugin marketplace (both pull the latest); read the new diff first.
+- **New session setup** (the Python venv and espeak-ng do not survive a cloud session): `python3 -m venv ~/.venvs/cinematic && ~/.venvs/cinematic/bin/pip install -r .claude/skills/cinematic-film/requirements.txt`,
+  `apt-get update && apt-get install -y espeak-ng libegl1` if missing, then `~/.venvs/cinematic/bin/python .claude/skills/cinematic-film/scripts/check_setup.py` must end with "ready". Fonts: `scripts/get_fonts.py --project <folder>`.
+- **Use it for:** educational videos on insurance and taxes, Team Portal and Client Portal demos, and the ME Shield brand video, in **Haitian Creole or English**.
+- **Facts first.** Check every claim against a reliable source before it goes in the script (IRS, state revenue and insurance departments, USCIS, CMS, Florida DFS, the insurer's own documents). Put the claim and its URL in `fact_notes`;
+  the beat table (`make_beats.py`) with the facts goes to Migoo for approval before anything is built. No guarantees, no amounts or deadlines from memory. Educational videos end with the line "Educational content only, not financial advice."
+- **Images:** only files with a licence that allows the use: Wikimedia Commons through `fetch_commons.py` (it records the licence and refuses non-free files), Migoo's own photos (official photos in the portals), or images we made. Hand over `credits.md`
+  with the film. AI images are illustration only, never as proof of a real event or person. No stock site or screenshot of someone else's work without a licence.
+- **Portal demos use fictional data only:** invented names ("Sample Client"), invented emails and numbers, label "Sample data" on screen. Never a real client name, email, phone, SSN/ITIN, policy or bank number, and never a screenshot of the live portal.
+- **Reels and TikTok: 9:16, `--size 1080x1920`, big readable captions.** The skill sizes captions for landscape (about 37 px on a 1080-wide Reel, too small), so for vertical videos burn captions with
+  `~/.venvs/cinematic/bin/python scripts/reels-captions.py --project P --video P/out/raw.mp4 --audio P/audio/mix.m4a --style highlighter --out P/out/reel.mp4` (1.8x larger; `--scale` changes it).
+  Lay the scene out as a vertical column and keep important content out of the bottom 26% (captions sit there). One idea per line, about 20 to 45 seconds. Also write the SRT (`burn_captions.py --srt-only`).
+- **Voice:** the free scratch voice (espeak-ng, it has a Haitian Creole voice `ht`) is only for timing and drafts; it sounds robotic and must not be the published voice. The final voice is Migoo's own recording or a paid TTS (ElevenLabs): ask first, it spends credits.
+- **Gates (from the skill, keep them):** stop for Migoo's approval after the beat table, after the look test stills, and after a 30-second draft. Brand rules above apply to every word, caption and file name.
+- **Videos stay local** (a folder outside the repos, e.g. the session scratchpad, or a `videos/` folder that is not committed) until Migoo approves. Never post, schedule or send one (Buffer, Brevo, email) without his OK, and
+  a post still needs its attribution tag (see "Always").
+
 ## Setup must work in every conversation (Migoo asked on 2026-12-03)
 - Whenever Migoo gives me a skill, a rule or any setup he wants to keep ("from now on", a design reference, a workflow), I do not leave it in one place.
   I add it here, then run `python3 scripts/sync-standing-setup.py` so it reaches `meshield-team-portal`, `meshield-client-portal` and `meshieldfinancial-site`
