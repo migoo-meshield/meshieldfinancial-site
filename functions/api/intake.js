@@ -44,6 +44,7 @@
 
 
 import { recordFailedLead, deliveryFailureReason } from './_failed-leads.js';
+import { spamReason, recordBlockedSpam } from './_spam-check.js';
 
 // ===========================================================================
 // CONFIGURATION — safe to edit
@@ -170,6 +171,30 @@ async function handleIntake(request, env) {
     // fallback while the dedicated namespace is being attached.
     // -----------------------------------------------------------------------
     const leadBackup = await saveLeadBackup(env, body, request);
+
+    // -----------------------------------------------------------------------
+    // STEP 2.6 — Spam check (added Dec 2026)
+    //
+    // Same rules as the contact form (see _spam-check.js). The backup copy
+    // above is kept and marked "blocked_spam"; nothing goes to Make.com.
+    // -----------------------------------------------------------------------
+    const spam = spamReason({
+      first_name: body.first_name, last_name: body.last_name,
+      email: body.email, message: body.message
+    });
+    if (spam) {
+      await updateLeadBackup(env, leadBackup, { status: "blocked_spam" });
+      await recordBlockedSpam(env, {
+        reason: spam, source: "connect_form",
+        name: `${clean(body.first_name, 80)} ${clean(body.last_name, 80)}`.trim(),
+        email: clean(body.email, 160), phone: clean(body.phone, 40),
+        service: clean(body.service, 40), message: clean(body.message, 1000),
+        pageUrl: clean(body.page_url, 300),
+        country: request.headers.get("CF-IPCountry") || "",
+        backupId: leadBackup && leadBackup.id
+      });
+      return json({ ok: true, submission_id: null }, 200, cors);
+    }
 
     // -----------------------------------------------------------------------
     // STEP 3 — Validate the required fields

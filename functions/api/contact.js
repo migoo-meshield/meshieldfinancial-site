@@ -44,6 +44,7 @@
 
 
 import { recordFailedLead, deliveryFailureReason } from './_failed-leads.js';
+import { spamReason, recordBlockedSpam } from './_spam-check.js';
 
 // ===========================================================================
 // CONFIGURATION — safe to edit
@@ -139,6 +140,30 @@ async function handleIntake(request, env) {
     // it was caught and try again differently. Silence is better.
     // -----------------------------------------------------------------------
     if (body.company_website) {
+      return json({ ok: true, submission_id: null }, 200, cors);
+    }
+
+    // -----------------------------------------------------------------------
+    // STEP 2.5 — Spam check (added Dec 2026)
+    //
+    // Bots that post straight to this address never see the honeypot, so we
+    // also look at what they wrote. A link or a well-known sales phrase means
+    // spam. We answer "thank you" like the honeypot does, keep a copy in KV,
+    // and send nothing to Make.com. See _spam-check.js for the rules.
+    // -----------------------------------------------------------------------
+    const spam = spamReason({
+      first_name: body.first_name, last_name: body.last_name,
+      email: body.email, message: body.message
+    });
+    if (spam) {
+      await recordBlockedSpam(env, {
+        reason: spam, source: "contact_form",
+        name: `${clean(body.first_name, 80)} ${clean(body.last_name, 80)}`.trim(),
+        email: clean(body.email, 160), phone: clean(body.phone, 40),
+        service: clean(body.service, 40), message: clean(body.message, 1000),
+        pageUrl: clean(body.page_url, 300),
+        country: request.headers.get("CF-IPCountry") || ""
+      });
       return json({ ok: true, submission_id: null }, 200, cors);
     }
 
