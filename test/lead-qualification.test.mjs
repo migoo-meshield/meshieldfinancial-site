@@ -176,17 +176,20 @@ for (const handler of [contact, intake]) {
       assert.equal(url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
       return Response.json({ success: true, hostname: 'meshieldfinancial.com', action: handler === contact ? 'lead_contact' : 'lead_connect' });
     });
-    const put = t.mock.fn();
+    const db = protectionEnv().LEAD_PROTECTION_DB;
+    const batch = t.mock.fn(async () => []);
+    db.batch = batch;
     const request = new Request('https://meshieldfinancial.com/api/intake', {
       method: 'POST', headers: { 'CF-Connecting-IP': '192.0.2.8' },
       body: JSON.stringify({ ...valid, turnstile_token: 'test-token', message: 'Can we discuss a partnership?' })
     });
-    const response = await handler({ request, env: { LEAD_PROTECTION_KV: { put }, ...protectionEnv() } });
+    const response = await handler({ request, env: { ...protectionEnv(), LEAD_PROTECTION_DB: db } });
     assert.equal(response.status, 202);
-    assert.equal(put.mock.callCount(), 1);
+    assert.equal(batch.mock.callCount(), 1);
     assert.equal(send.mock.callCount(), 1);
-    const [, stored] = put.mock.calls[0].arguments;
-    assert.deepEqual(Object.keys(JSON.parse(stored)).sort(), ['email', 'reason', 'receivedAt', 'source']);
+    const [write] = batch.mock.calls[0].arguments[0];
+    assert.equal(write.args[1], 'REVIEW_REQUIRED');
+    assert.equal(write.args[5], valid.email);
   });
 }
 
@@ -196,7 +199,7 @@ function protectionEnv({ rate = true, claim = true } = {}) {
     LEAD_TURNSTILE_HOSTNAMES: 'meshieldfinancial.com',
     LEAD_PROTECTION_HASH_SECRET: 'test-only',
     LEAD_PROTECTION_DB: { prepare(sql) {
-      return { bind() { return { first: async () => sql.includes('RETURNING hits') ? rate : claim, run: async () => {} }; } };
+      return { bind(...args) { return { args, first: async () => sql.includes('RETURNING hits') ? rate : sql.includes('RETURNING key') ? claim : null, run: async () => {} }; }, first: async () => ({ retention_days: 30 }) };
     } },
   };
 }
