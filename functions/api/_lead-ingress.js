@@ -72,7 +72,7 @@ export async function protectLead(request, env, { action, email, message, servic
     // Delete a bounded batch using the expiration index.
     await db.prepare('DELETE FROM lead_ingress WHERE key IN (SELECT key FROM lead_ingress WHERE expires_at <= ? LIMIT 30)')
       .bind(now).run().catch(() => {});
-    return claim ? null : { status: 409, error: 'duplicate_submission' };
+    return claim ? { fingerprint: id } : { status: 409, error: 'duplicate_submission' };
   } catch {
     return { status: 503, error: 'verification_unavailable' };
   }
