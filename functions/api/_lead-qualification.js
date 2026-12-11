@@ -29,11 +29,36 @@ export function classifyLead({ message, service, honeypot }) {
   return { classification: "REVIEW_REQUIRED", reason: "insufficient_intent" };
 }
 
-export async function storeLeadReview(env, { email, source, reason }) {
-  if (!env.LEAD_PROTECTION_KV) throw new Error("Lead review storage unavailable");
-  const id = crypto.randomUUID();
-  const receivedAt = new Date().toISOString();
-  await env.LEAD_PROTECTION_KV.put("review:" + id, JSON.stringify({ email, source, reason, receivedAt }), {
-    expirationTtl: 30 * 24 * 60 * 60,
-  });
+
+export async function recordLeadDecision(db, { decision, email, source, fingerprint }) {
+  const row = await db.prepare('SELECT retention_days FROM lead_settings WHERE id = 1').first();
+  if (!row) throw new Error('Lead retention is not configured');
+  const now = Date.now();
+  const cutoff = now - row.retention_days * 86400000;
+  const pending = decision.classification === 'REVIEW_REQUIRED';
+  const replyEmail = pending ? email : null;
+  const key = pending ? fingerprint : null;
+  await db.batch([
+    db.prepare('INSERT INTO lead_reviews (id, classification, reason, source, fingerprint, reply_email, created_at) VALUES (?,?,?,?,?,?,?)')
+      .bind(crypto.randomUUID(), decision.classification, decision.reason, source, key, replyEmail, now),
+    db.prepare('DELETE FROM lead_reviews WHERE id IN (SELECT id FROM lead_reviews WHERE created_at < ? LIMIT 30)').bind(cutoff),
+    db.prepare('DELETE FROM lead_admin_audit WHERE id IN (SELECT id FROM lead_admin_audit WHERE created_at < ? LIMIT 30)').bind(cutoff),
+  ]);
+}
+
+export async function applyLeadReview(db, { decision, email, fingerprint }) {
+  const rule = await db.prepare('SELECT decision FROM lead_rules WHERE email = ?').bind(email).first();
+  if (rule?.decision === 'block') return { classification: 'SPAM', reason: 'blocklisted_sender' };
+  if (decision.classification !== 'REVIEW_REQUIRED') return decision;
+  if (rule?.decision === 'allow' && decision.reason !== 'classification_override_attempt') {
+    return { classification: 'QUALIFIED_CLIENT', reason: 'allowlisted_sender' };
+  }
+  const prior = await db.prepare(
+    'SELECT r.decision FROM lead_reviews r JOIN lead_settings s ON s.id = 1 ' +
+    'WHERE r.fingerprint = ? AND r.created_at >= ? - s.retention_days * 86400000 ' +
+    'AND r.decision IS NOT NULL ORDER BY r.decided_at DESC LIMIT 1',
+  ).bind(fingerprint, Date.now()).first();
+  if (prior?.decision === 'approve') return { classification: 'QUALIFIED_CLIENT', reason: 'approved_submission' };
+  if (prior?.decision === 'reject') return { classification: 'SPAM', reason: 'rejected_submission' };
+  return decision;
 }
