@@ -45,7 +45,7 @@
 
 import { recordFailedLead, deliveryFailureReason } from './_failed-leads.js';
 import { configuredLeadHosts, protectLead, readLeadBody } from './_lead-ingress.js';
-import { classifyLead, storeLeadReview } from './_lead-qualification.js';
+import { applyLeadReview, classifyLead, recordLeadDecision } from './_lead-qualification.js';
 
 // ===========================================================================
 // CONFIGURATION — safe to edit
@@ -207,23 +207,30 @@ async function handleIntake(request, env) {
     if (body.message != null && (typeof body.message !== 'string' || body.message.length > 2000)) {
       return json({ ok: false, error: 'invalid_message' }, 400, cors);
     }
-    const decision = classifyLead({ message: body.message, service: rawService });
-    if (decision.classification === 'COMMERCIAL_SOLICITATION' || decision.classification === 'SPAM') {
+    let decision = classifyLead({ message: body.message, service: rawService });
+    if (decision.classification === 'COMMERCIAL_SOLICITATION') {
+      if (env.LEAD_PROTECTION_DB) {
+        try { await recordLeadDecision(env.LEAD_PROTECTION_DB, { decision, source: 'contact' }); }
+        catch { /* Classification already denied this request. */ }
+      }
       return json({ ok: true, submission_id: null }, 200, cors);
     }
     const protection = await protectLead(request, env, {
       action: 'lead_contact', email, message, service: service_type, token: body.turnstile_token,
     });
-    if (protection) return json({ ok: false, error: protection.error }, protection.status, cors);
+    if (protection.status) return json({ ok: false, error: protection.error }, protection.status, cors);
+    try {
+      decision = await applyLeadReview(env.LEAD_PROTECTION_DB, { decision, email, fingerprint: protection.fingerprint });
+      await recordLeadDecision(env.LEAD_PROTECTION_DB, {
+        decision, email, fingerprint: protection.fingerprint, source: 'contact',
+      });
+    } catch {
+      return json({ ok: false, error: 'review_unavailable' }, 503, cors);
+    }
+    if (decision.classification === 'SPAM') return json({ ok: true, submission_id: null }, 200, cors);
     if (decision.classification === 'REVIEW_REQUIRED') {
-      try {
-        await storeLeadReview(env, { email, source: 'contact', reason: decision.reason });
-      } catch {
-        return json({ ok: false, error: 'review_unavailable' }, 503, cors);
-      }
       return json({ ok: true, submission_id: null, pending_review: true }, 202, cors);
     }
-
     // -----------------------------------------------------------------------
     // STEP 4 — The Licensing Gate
     //
