@@ -44,6 +44,7 @@
 
 
 import { recordFailedLead, deliveryFailureReason } from './_failed-leads.js';
+import { configuredLeadHosts, protectLead, readLeadBody } from './_lead-ingress.js';
 import { classifyLead, storeLeadReview } from './_lead-qualification.js';
 
 // ===========================================================================
@@ -133,6 +134,14 @@ async function handleIntake(request, env) {
       return new Response(null, { status: 204, headers: cors });
     }
 
+    if (request.method === 'GET' && new URL(request.url).searchParams.get('challenge') === '1') {
+      const allowed = configuredLeadHosts(env);
+      const hostname = new URL(ALLOWED_ORIGINS.includes(origin) ? origin : request.url).hostname;
+      return allowed.has(hostname) && env.LEAD_TURNSTILE_SITE_KEY
+        ? json({ sitekey: env.LEAD_TURNSTILE_SITE_KEY }, 200, cors)
+        : json({ ok: false, error: 'verification_unavailable' }, 503, cors);
+    }
+
     // This endpoint only accepts POST. Anything else is not a real submission.
     if (request.method !== "POST") {
       return json({ ok: false, error: "method_not_allowed" }, 405, cors);
@@ -143,7 +152,7 @@ async function handleIntake(request, env) {
     // -----------------------------------------------------------------------
     let body;
     try {
-      body = await request.json();
+      body = await readLeadBody(request);
     } catch (err) {
       return json({ ok: false, error: "invalid_json" }, 400, cors);
     }
@@ -293,6 +302,10 @@ async function handleIntake(request, env) {
     if (decision.classification === 'COMMERCIAL_SOLICITATION' || decision.classification === 'SPAM') {
       return json({ ok: true, submission_id: null }, 200, cors);
     }
+    const protection = await protectLead(request, env, {
+      action: 'lead_connect', email, message, service: service_type, token: body.turnstile_token,
+    });
+    if (protection) return json({ ok: false, error: protection.error }, protection.status, cors);
     if (decision.classification === 'REVIEW_REQUIRED') {
       try {
         await storeLeadReview(env, { email, source: 'intake', reason: decision.reason });
@@ -689,7 +702,7 @@ function buildCorsHeaders(origin) {
   const allowed = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
   return {
     "Access-Control-Allow-Origin": allowed,
-    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type",
     "Access-Control-Max-Age": "86400"
   };
