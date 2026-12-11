@@ -208,16 +208,17 @@ async function handleIntake(request, env) {
       return json({ ok: false, error: 'invalid_message' }, 400, cors);
     }
     let decision = classifyLead({ message: body.message, service: rawService });
+    const protection = await protectLead(request, env, {
+      action: 'lead_contact', email, message, service: service_type, token: body.turnstile_token,
+    });
     if (decision.classification === 'COMMERCIAL_SOLICITATION') {
-      if (env.LEAD_PROTECTION_DB) {
+      // Denied traffic must not write to storage without a validated challenge.
+      if (!protection.status) {
         try { await recordLeadDecision(env.LEAD_PROTECTION_DB, { decision, source: 'contact' }); }
         catch { /* Classification already denied this request. */ }
       }
       return json({ ok: true, submission_id: null }, 200, cors);
     }
-    const protection = await protectLead(request, env, {
-      action: 'lead_contact', email, message, service: service_type, token: body.turnstile_token,
-    });
     if (protection.status) return json({ ok: false, error: protection.error }, protection.status, cors);
     try {
       decision = await applyLeadReview(env.LEAD_PROTECTION_DB, { decision, email, fingerprint: protection.fingerprint });
