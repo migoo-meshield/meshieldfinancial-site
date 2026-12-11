@@ -44,7 +44,7 @@
 
 
 import { recordFailedLead, deliveryFailureReason } from './_failed-leads.js';
-import { spamReason, recordBlockedSpam } from './_spam-check.js';
+import { classifyLead, storeLeadReview } from './_lead-qualification.js';
 
 // ===========================================================================
 // CONFIGURATION — safe to edit
@@ -158,43 +158,14 @@ async function handleIntake(request, env) {
     // We return success anyway. If we returned an error, the bot would learn
     // it was caught and try again differently. Silence is better.
     // -----------------------------------------------------------------------
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return json({ ok: false, error: 'invalid_submission' }, 400, cors);
+    }
     if (body.company_website) {
       return json({ ok: true, submission_id: null }, 200, cors);
     }
 
-    // -----------------------------------------------------------------------
-    // STEP 2.5 — Durable backup before validation or delivery
-    //
-    // Store a server-side recovery copy before Make.com, Brevo, or field
-    // validation can fail. LEAD_BACKUP_KV is the dedicated binding; the
-    // already-provisioned CHATBOT_STATS namespace is a safe compatibility
-    // fallback while the dedicated namespace is being attached.
-    // -----------------------------------------------------------------------
-    const leadBackup = await saveLeadBackup(env, body, request);
-
-    // -----------------------------------------------------------------------
-    // STEP 2.6 — Spam check (added Dec 2026)
-    //
-    // Same rules as the contact form (see _spam-check.js). The backup copy
-    // above is kept and marked "blocked_spam"; nothing goes to Make.com.
-    // -----------------------------------------------------------------------
-    const spam = spamReason({
-      first_name: body.first_name, last_name: body.last_name,
-      email: body.email, message: body.message
-    });
-    if (spam) {
-      await updateLeadBackup(env, leadBackup, { status: "blocked_spam" });
-      await recordBlockedSpam(env, {
-        reason: spam, source: "connect_form",
-        name: `${clean(body.first_name, 80)} ${clean(body.last_name, 80)}`.trim(),
-        email: clean(body.email, 160), phone: clean(body.phone, 40),
-        service: clean(body.service, 40), message: clean(body.message, 1000),
-        pageUrl: clean(body.page_url, 300),
-        country: request.headers.get("CF-IPCountry") || "",
-        backupId: leadBackup && leadBackup.id
-      });
-      return json({ ok: true, submission_id: null }, 200, cors);
-    }
+    let leadBackup = null;
 
     // -----------------------------------------------------------------------
     // STEP 3 — Validate the required fields
@@ -303,7 +274,7 @@ async function handleIntake(request, env) {
       }, 400, cors);
     }
 
-    const service_type = SERVICE_MAP[rawService];
+    const service_type = Object.hasOwn(SERVICE_MAP, rawService) ? SERVICE_MAP[rawService] : null;
     if (!service_type) {
       return json({
         ok: false,
@@ -314,6 +285,23 @@ async function handleIntake(request, env) {
         ...backupReceipt(leadBackup)
       }, 400, cors);
     }
+
+    if (body.message != null && (typeof body.message !== 'string' || body.message.length > 2000)) {
+      return json({ ok: false, error: 'invalid_message' }, 400, cors);
+    }
+    const decision = classifyLead({ message: body.message, service: rawService });
+    if (decision.classification === 'COMMERCIAL_SOLICITATION' || decision.classification === 'SPAM') {
+      return json({ ok: true, submission_id: null }, 200, cors);
+    }
+    if (decision.classification === 'REVIEW_REQUIRED') {
+      try {
+        await storeLeadReview(env, { email, source: 'intake', reason: decision.reason });
+      } catch {
+        return json({ ok: false, error: 'review_unavailable' }, 503, cors);
+      }
+      return json({ ok: true, submission_id: null, pending_review: true }, 202, cors);
+    }
+    leadBackup = await saveLeadBackup(env, body, request);
 
     // -----------------------------------------------------------------------
     // STEP 4 — The Licensing Gate
