@@ -445,6 +445,7 @@
           <p style="font-size:.78rem;margin:-10px 0 18px;color:var(--text-light);" data-en>Do not send Social Security numbers or sensitive documents here. See our <a href="/privacy">Privacy Policy</a>.</p>
           <p style="font-size:.78rem;margin:-10px 0 18px;color:var(--text-light);" data-ht>Pa voye nimewo Sekirite Sosyal oswa dokiman sansib isit la. Gade <a href="/privacy">Règleman Konfidansyalite</a> nou an.</p>
 
+          <div data-lead-challenge="lead_contact" data-endpoint="/api/contact" aria-live="polite"></div>
           <button class="btn btn-gold" id="submit-btn" style="width:100%;" onclick="submitForm()">
             <span data-en>Send Message</span>
             <span data-ht>Voye Mesaj</span>
@@ -627,7 +628,7 @@
    * cannot be reached at all — for example if the route is misconfigured.
    * Normal submissions never touch this. It exists so a lead is never lost.
    */
-  const BREVO_FORM_ACTION = 'https://d95daacd.sibforms.com/serve/MUIFACd7YFqLXYG0XOA8_c20xGK2g_iaRfVc4T114GY1SYFmI36Nx5vPWVh8K0lot2Sy1KIy1wO82kqSW-co316oWCb2482wlJt9iAF7G8eHchmcRBGIi2rk824Wj6ElpczgC6U0SHVYMzd10EzCXtyCInHIrKkIkuZCUC28WIFyhxFT7DDU7aQL0lIlFmFg3uZIMrfwHuI4GPD6Aw==';
+
 
 
   // ── Language helpers (unchanged behaviour) ──────────────────────────────
@@ -741,6 +742,8 @@
       return;
     }
 
+    const token = window.leadChallenge?.response();
+    if (!token) { showError(); return; }
     setBusy(true);
 
     // ── Attempt 1: the Worker (normal path) ──────────────────────────────
@@ -749,6 +752,7 @@
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          turnstile_token: token,
           first_name: fname,
           last_name:  lname,
           email:      email,
@@ -781,44 +785,12 @@
       setBusy(false);
       return;
 
-    } catch (err) {
-      // The Worker could not be reached at all (network error, bad route).
-      // Fall through to the last-resort path below.
-    }
-
-    if (wantsSms) {
+    } catch {
       showError();
+    } finally {
+      window.leadChallenge?.reset();
       setBusy(false);
-      return;
     }
-
-    // ── Attempt 2: last resort — straight to Brevo, the original way ─────
-    try {
-      const params = new URLSearchParams();
-      params.append('EMAIL', email);
-      params.append('FIRSTNAME', fname);
-      params.append('LASTNAME', lname);
-      params.append('SERVICE_INTERESTED', service);
-      params.append('LANG_PREF', langPref);
-      params.append('STATE', state);
-      if (message) params.append('MESSAGE', message);
-      params.append('email_address_check', ''); // Brevo's own honeypot — stays blank
-      params.append('locale', 'en');
-      params.append('html_type', 'simple');
-
-      await fetch(BREVO_FORM_ACTION, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: params.toString()
-      });
-
-      showSuccessAndReset();
-    } catch (err) {
-      showError();
-    }
-
-    setBusy(false);
   }
 
   document.addEventListener('DOMContentLoaded', () => {
@@ -828,5 +800,6 @@
 </script>
 <script src="chatbot-widget.js?v=20261202-bot"></script>
 <script>if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(function(){});}</script>
+<script src="/lead-challenge.js" defer></script>
 </body>
 </html>
