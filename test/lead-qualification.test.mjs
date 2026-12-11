@@ -172,16 +172,53 @@ for (const handler of [contact, intake]) {
   });
 
   test(`ambiguous submissions only enter ${handler === contact ? 'Contact' : 'Connect'} review storage`, async t => {
-    const send = t.mock.method(globalThis, 'fetch', () => { throw new Error('unexpected outbound request'); });
+    const send = t.mock.method(globalThis, 'fetch', url => {
+      assert.equal(url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+      return Response.json({ success: true, hostname: 'meshieldfinancial.com', action: handler === contact ? 'lead_contact' : 'lead_connect' });
+    });
     const put = t.mock.fn();
     const request = new Request('https://meshieldfinancial.com/api/intake', {
-      method: 'POST', body: JSON.stringify({ ...valid, message: 'Can we discuss a partnership?' })
+      method: 'POST', headers: { 'CF-Connecting-IP': '192.0.2.8' },
+      body: JSON.stringify({ ...valid, turnstile_token: 'test-token', message: 'Can we discuss a partnership?' })
     });
-    const response = await handler({ request, env: { LEAD_PROTECTION_KV: { put } } });
+    const response = await handler({ request, env: { LEAD_PROTECTION_KV: { put }, ...protectionEnv() } });
     assert.equal(response.status, 202);
     assert.equal(put.mock.callCount(), 1);
-    assert.equal(send.mock.callCount(), 0);
+    assert.equal(send.mock.callCount(), 1);
     const [, stored] = put.mock.calls[0].arguments;
     assert.deepEqual(Object.keys(JSON.parse(stored)).sort(), ['email', 'reason', 'receivedAt', 'source']);
+  });
+}
+
+function protectionEnv({ rate = true, claim = true } = {}) {
+  return {
+    LEAD_TURNSTILE_SECRET: 'test-only',
+    LEAD_TURNSTILE_HOSTNAMES: 'meshieldfinancial.com',
+    LEAD_PROTECTION_HASH_SECRET: 'test-only',
+    LEAD_PROTECTION_DB: { prepare(sql) {
+      return { bind() { return { first: async () => sql.includes('RETURNING hits') ? rate : claim, run: async () => {} }; } };
+    } },
+  };
+}
+
+for (const scenario of [
+  { name: 'missing challenge', token: '', status: 403, calls: 0 },
+  { name: 'rate limit', token: 'token', rate: false, status: 429, calls: 0 },
+  { name: 'duplicate', token: 'token', claim: false, status: 409, calls: 1 },
+  { name: 'wrong hostname', token: 'token', hostname: 'unexpected.example', status: 403, calls: 1 },
+  { name: 'wrong action', token: 'token', action: 'lead_connect', status: 403, calls: 1 },
+]) {
+  test(scenario.name + ' stops Contact before delivery', async t => {
+    const outbound = t.mock.method(globalThis, 'fetch', url => {
+      assert.equal(url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+      return Response.json({ success: true, hostname: scenario.hostname || 'meshieldfinancial.com', action: scenario.action || 'lead_contact' });
+    });
+    const request = new Request('https://meshieldfinancial.com/api/contact', {
+      method: 'POST', headers: { 'CF-Connecting-IP': '192.0.2.8' },
+      body: JSON.stringify({ ...valid, turnstile_token: scenario.token, message: 'I need insurance.' }),
+    });
+    const response = await contact({ request, env: protectionEnv(scenario) });
+    assert.equal(response.status, scenario.status);
+    assert.equal(outbound.mock.callCount(), scenario.calls);
   });
 }
