@@ -1,6 +1,6 @@
 # Design reference catalog (added by Migoo on 2026-12-03)
 
-Eight screenshots Migoo chose as references for design work on the **team portal**, the **client portal** and the **apps**.
+Fourteen screenshots Migoo chose as references for design work on the **team portal**, the **client portal** and the **apps**.
 They are inspiration, not templates: take the structure, spacing, hierarchy and feel; never copy the demo names, text or artwork
 (the "Elysia" and "Nexora" labels in the pictures are placeholders), and keep ME Shield's own brand.
 
@@ -26,6 +26,7 @@ They are inspiration, not templates: take the structure, spacing, hierarchy and 
 | Mobile app screens, bottom navigation with a centre action, chat and voice | 05, 01 |
 | CRM, pipeline, Today queue, KPI tiles with change chips, funnel, team performance | 06 |
 | Dense admin pages: tables with status pills, activity feed, calendar, charts | 07, 08 |
+| Video Studio: media browser, preview, timeline, trim handles, keyframes, mode tabs, audio meter, tools strip, options bar, docked panels, shortcuts | 13, 14, 15 |
 | Client-facing portal home (calm, friendly, light) | 06, 01 (light cards), 04 |
 
 ## The pictures
@@ -89,6 +90,34 @@ spacing scale; icon weights and sizes), Controls (primary / secondary / tertiary
 checkboxes, radios, switches, slider with value bubble), Navigation (tabs, breadcrumbs, pagination, stepper), Data display (cards with progress, list items, badges, avatars with status dots,
 tooltip, sortable table header), Feedback (modal, toast stack of success / info / warning, alert banner, circular and linear progress, skeleton rows and empty state).
 Borrow: the full state matrix and the elevation and surface vocabulary for a portal token set; the toast stack, skeleton rows and empty state patterns. Same cautions as 02: keep contrast.
+
+### 13 `13-tablet-video-editor-dark-ipad.jpg` — tablet video editor, dark, in an iPad frame (added 2026-12-12 for the Video Studio)
+Three zones on a near-black canvas. Top bar: back, "Uploaded" cloud state, project name with a menu and "1080P · 25 FPS", then info, tools and share. Left: media browser with a
+"Master / Sequence" breadcrumb, add, view, filter and search tools, a 3-column thumbnail grid (names under each, an "Offline" placeholder, a music tile with a waveform) and a footer
+"Total 29, 13.7 GB". Right: the preview with a small "Selected: 4.2s" chip and a pill "Ken Burns: On | Start Position". Middle strip: frame counter "312 / 2067" with transport buttons and a
+colour wheel. Bottom: a timeline with a ruler in timecode, lock / mute / eye toggles per track, a video track with a yellow selected clip with trim handles, effect bars (purple "Black & White",
+"Dramatic Cool"), a green collection bar and blue music bars, a white playhead, and a bottom toolbar (undo, redo, delete, Reset All, then Cut / Color / Text / Audio / Music / Speed icons and Split, Detach Audio, Duplicate, Trim).
+Borrow: the media / preview / timeline layout, the per-track lock-mute-hide toggles, the yellow selected-clip with handles, colour-coded bars by type (effect, picture, music), the context toolbar
+that changes with the selection, the small floating chips on the preview. Keep it in the portal's own palette; the yellow is a selection accent only.
+
+### 14 `14-tablet-video-editor-timeline-travel.jpg` — tablet video editor, dark, timeline with keyframes (added 2026-12-12 for the Video Studio)
+Slate-black UI with the preview on the left and a media grid on the right. Top: back arrow, project name, menu (File, Edit, Trim, Clip, Mark, View), Cloud status. Preview header with timeline name,
+"4k · 60 fps", and eyedropper, magic and colour buttons; under the preview a timecode "00:00:04:22" with skip, stop, play controls and "Fit to screen" / fullscreen. Right: a "Filters / Media" panel with
+a filter button, sort and grid switches, thumbnails with duration badges and small icons (music note, bookmark, film), a "Markers" button and "47 items · 14,65 Gb" with "Select". Below the preview,
+an "Actions with the clip" bar (Select Clip, Multicam, Volume, Animation, flip buttons, Delete). Timeline: seconds ruler with purple range marks, a purple "Batch color correction" bar with link icons,
+video clips with keyframe lines and dots on them, a blue-selected clip with yellow handles, teal voice-over and sound-effect clips with waveforms, a stereo level meter on the right, a drag handle between preview and timeline,
+and a bottom tab bar (Cut, Edit, Color, Sound) with a History menu and undo / redo.
+Borrow: bottom mode tabs (Cut, Edit, Color, Sound) that swap the toolbar, the "Actions with the clip" bar, keyframe lines and dots on a clip, the level meter, colour-coded audio (voice-over vs effects), duration badges on media,
+the resizable divider between preview and timeline, the History menu beside undo / redo. These suit the Video Studio's timeline, cut, effects and audio tools.
+
+### 15 `15-photoshop-interface-guide.jpg` — Photoshop interface infographic (added 2026-12-12 for the Video Studio)
+A labelled map of a professional editor's workspace, dark. The eight numbered zones: 1 Menu bar (File, Edit, Image, Layer, Type, Select, Filter, View, Window, Help); 2 Options bar (changes with the selected tool);
+3 Document tabs (open files, click to switch); 4 Tools panel (a narrow vertical strip of tool icons with letter shortcuts, grouped: move, marquee, lasso, crop, eyedropper, brush, clone, eraser, gradient, pen, type, shape, hand and zoom);
+5 Foreground / background colour swatches; 6 Panels dock on the right (Color / Swatches, Properties / Adjustments / Libraries, Layers / Channels / Paths: tabbed panels that can dock and move); 7 Canvas; 8 Status bar (zoom, document size).
+Plus: the Layers panel (eye toggle, thumbnail, name, lock, blending mode, opacity), a Workspace menu ("Window > Workspace") to save layouts, a list of shortcuts (new, open, save, undo, step backward, duplicate, free transform, deselect, zoom, move canvas),
+and a study roadmap (basics, image editing, advanced tools, design and projects, master level).
+Borrow (structure only, never Adobe's name, logo or icons): the eight-zone layout; a slim tools strip with a letter shortcut shown on hover; an options bar that changes with the selected tool; document tabs; docked, tabbed, collapsible panels on the right
+(Properties, Layers or Tracks, Effects, Audio); a status bar; saved workspaces ("Edit", "Audio", "Social") ; and a visible shortcuts list. The roadmap is a learning checklist, not styling.
 
 ## Notes on what to avoid
 - Do not copy the neon glow level of 03 into data-heavy pages; it hurts readability and battery on phones.

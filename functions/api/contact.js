@@ -44,6 +44,7 @@
 
 
 import { recordFailedLead, deliveryFailureReason } from './_failed-leads.js';
+import { leadEnvironment } from './_lead-stage.js';
 import { configuredLeadHosts, protectLead, readLeadBody } from './_lead-ingress.js';
 import { applyLeadReview, classifyLead, recordLeadDecision } from './_lead-qualification.js';
 
@@ -108,7 +109,10 @@ export default { fetch: handleIntake };
 async function handleIntake(request, env) {
 
     const origin = request.headers.get("Origin") || "";
-    const cors = buildCorsHeaders(origin);
+    const route = leadEnvironment(request, env, ALLOWED_ORIGINS, false);
+    if (!route) return Response.json({ ok: false, error: 'intake_unavailable' }, { status: 503 });
+    env = route.env;
+    const cors = buildCorsHeaders(origin, route.origins);
 
     // Browsers send an OPTIONS "preflight" request first. Answer it politely.
     if (request.method === "OPTIONS") {
@@ -117,7 +121,7 @@ async function handleIntake(request, env) {
 
     if (request.method === 'GET' && new URL(request.url).searchParams.get('challenge') === '1') {
       const allowed = configuredLeadHosts(env);
-      const hostname = new URL(ALLOWED_ORIGINS.includes(origin) ? origin : request.url).hostname;
+      const hostname = new URL(route.origins.includes(origin) ? origin : request.url).hostname;
       return allowed.has(hostname) && env.LEAD_TURNSTILE_SITE_KEY
         ? json({ sitekey: env.LEAD_TURNSTILE_SITE_KEY }, 200, cors)
         : json({ ok: false, error: 'verification_unavailable' }, 503, cors);
@@ -232,6 +236,9 @@ async function handleIntake(request, env) {
     if (decision.classification === 'REVIEW_REQUIRED') {
       return json({ ok: true, submission_id: null, pending_review: true }, 202, cors);
     }
+    // Stage evidence is the qualified decision in the isolated D1 audit only.
+    // Never persist a production backup, log referrals or send external requests here.
+    if (route.staged) return json({ ok: true, staged: true, submission_id: null }, 200, cors);
     // -----------------------------------------------------------------------
     // STEP 4 — The Licensing Gate
     //
@@ -462,8 +469,8 @@ function json(obj, status, cors) {
 }
 
 /** Allows your website — and only your website — to submit here. */
-function buildCorsHeaders(origin) {
-  const allowed = ALLOWED_ORIGINS.includes(origin) ? origin : ALLOWED_ORIGINS[0];
+function buildCorsHeaders(origin, origins) {
+  const allowed = origins.includes(origin) ? origin : origins[0];
   return {
     "Access-Control-Allow-Origin": allowed,
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
