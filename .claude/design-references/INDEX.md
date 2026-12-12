@@ -26,7 +26,7 @@ They are inspiration, not templates: take the structure, spacing, hierarchy and 
 | Mobile app screens, bottom navigation with a centre action, chat and voice | 05, 01 |
 | CRM, pipeline, Today queue, KPI tiles with change chips, funnel, team performance | 06 |
 | Dense admin pages: tables with status pills, activity feed, calendar, charts | 07, 08 |
-| Video Studio: media browser, preview, timeline, trim handles, keyframes, mode tabs, audio meter | 13, 14 |
+| Video Studio: media browser, preview, timeline, trim handles, keyframes, mode tabs, audio meter, tools strip, options bar, docked panels, shortcuts | 13, 14, 15 |
 | Client-facing portal home (calm, friendly, light) | 06, 01 (light cards), 04 |
 
 ## The pictures
@@ -109,6 +109,15 @@ video clips with keyframe lines and dots on them, a blue-selected clip with yell
 and a bottom tab bar (Cut, Edit, Color, Sound) with a History menu and undo / redo.
 Borrow: bottom mode tabs (Cut, Edit, Color, Sound) that swap the toolbar, the "Actions with the clip" bar, keyframe lines and dots on a clip, the level meter, colour-coded audio (voice-over vs effects), duration badges on media,
 the resizable divider between preview and timeline, the History menu beside undo / redo. These suit the Video Studio's timeline, cut, effects and audio tools.
+
+### 15 `15-photoshop-interface-guide.jpg` — Photoshop interface infographic (added 2026-12-12 for the Video Studio)
+A labelled map of a professional editor's workspace, dark. The eight numbered zones: 1 Menu bar (File, Edit, Image, Layer, Type, Select, Filter, View, Window, Help); 2 Options bar (changes with the selected tool);
+3 Document tabs (open files, click to switch); 4 Tools panel (a narrow vertical strip of tool icons with letter shortcuts, grouped: move, marquee, lasso, crop, eyedropper, brush, clone, eraser, gradient, pen, type, shape, hand and zoom);
+5 Foreground / background colour swatches; 6 Panels dock on the right (Color / Swatches, Properties / Adjustments / Libraries, Layers / Channels / Paths: tabbed panels that can dock and move); 7 Canvas; 8 Status bar (zoom, document size).
+Plus: the Layers panel (eye toggle, thumbnail, name, lock, blending mode, opacity), a Workspace menu ("Window > Workspace") to save layouts, a list of shortcuts (new, open, save, undo, step backward, duplicate, free transform, deselect, zoom, move canvas),
+and a study roadmap (basics, image editing, advanced tools, design and projects, master level).
+Borrow (structure only, never Adobe's name, logo or icons): the eight-zone layout; a slim tools strip with a letter shortcut shown on hover; an options bar that changes with the selected tool; document tabs; docked, tabbed, collapsible panels on the right
+(Properties, Layers or Tracks, Effects, Audio); a status bar; saved workspaces ("Edit", "Audio", "Social") ; and a visible shortcuts list. The roadmap is a learning checklist, not styling.
 
 ## Notes on what to avoid
 - Do not copy the neon glow level of 03 into data-heavy pages; it hurts readability and battery on phones.
