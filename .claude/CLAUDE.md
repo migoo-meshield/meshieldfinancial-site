@@ -126,6 +126,12 @@ portals, Cloudflare or Access, remind him of these, and re-verify them once he s
   tagged link in the bio instead and say so. Same tag format as `withUtm()` in `meshield-team-portal/functions/api/_social-buffer.js`.
 - **A link to a blog article in any post I create (Buffer, Google Business, email) is tagged with the article's own campaign (Migoo asked on 2026-12-02).** Use `?utm_source=<channel>&utm_medium=<social|bio|newsletter|message>&utm_campaign=<article-slug, max 40 characters>`. The team portal's Marketing Attribution page lists every article with a copy button for each channel, and `scripts/publish_blog.py` writes the same links into `.github/editorial/sharing/<slug>.json` (`social_links`). Reads from Google search arrive untagged and are recorded by their referrer (`google.com / organic`).
 - Run `npm test` in a portal repo before pushing. Push straight to `main` in the three portal repos.
+- **Going live (Migoo decided on 2026-12-12).** For ordinary work (pages, layout, translations, PDFs, reports, helpers, fixes) I put it live myself as soon as `npm test` passes and I checked it
+  (screenshots, sample data): merge to `main`, push, and tell him afterwards what went live and how to see it. He looks at the result and says if something must change. I do not wait for an OK each time.
+  **Sensitive actions are the exception: I verify first, and I ask him before they go live** (the question goes in its own last paragraph). Sensitive means: money (Stripe, PayPal, Zelle logic, live keys, refunds, marking real invoices paid);
+  sending to real clients or switching on anything automatic (SMS, email, reminders, Buffer posts, Brevo); sign-in, codes, MFA, Cloudflare Access, roles, permissions or any public bypass path;
+  bank details (`dd_*`), secrets or keys; deleting, migrating or rewriting real client data (D1 writes, migrations). Verify these with tests, read-only checks and sample data, say what I verified and what I could not verify, then ask.
+  His standing "no SMS, no client reminders" still applies. If one change mixes ordinary and sensitive parts, the sensitive part waits for his OK.
 - Never post, schedule or send anything (Buffer, Brevo, email, SMS) without Migoo's approval, except the scheduled
   routines he configured himself. Never put secrets in chat or in a repo.
 - **Full security audit costs money.** The `security-audit` skill in full mode launches many sub-agents and spends
