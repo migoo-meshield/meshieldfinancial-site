@@ -107,6 +107,13 @@ portals, Cloudflare or Access, remind him of these, and re-verify them once he s
 - Then I tell him plainly where it still cannot reach: plain claude.ai chats outside these repos and other accounts' sessions. For those the rule or skill
   has to be added in his claude.ai settings (Projects / custom instructions / Skills), which I cannot do for him.
 
+## Big projects: show a mockup first (Migoo asked on 2026-12-12)
+- A "big project" is a new page, a redesign of a whole page, or a new flow that touches several pages. Before I build it, I make a **mockup**: a picture (screenshot of a static HTML sketch with sample data only,
+  never real client data) that shows the layout, buttons and colours, in light and dark and at phone width. I show it to Migoo in the final message, say in one line which design references I used,
+  and build only after he says the look is right. Small changes (a button, a text, a fix) do not need one.
+- The mockup is only for the look. It does not change the "Going live" rule: after he approves the look and I build it, tests, checks and the sensitive-action rule decide how it goes live.
+- When it also helps, add a short **blueprint** (the plan behind it: pages, data, steps, what is sensitive) so he sees how it will work, not only how it will look.
+
 ## Keep the Portal Guide and the tour current (Migoo asked on 2026-12-03)
 - Whenever a feature of the team portal is added or changed, update `meshield-team-portal/help.html` (the Portal Guide: "What is new" and the page cards) and, if it is one of the most-used
   features, `meshield-team-portal/tour-slides.js` (the "Take a tour" slides, English and Haitian Creole; no sound, no other file needs to change). Do this before saying the job is done.
