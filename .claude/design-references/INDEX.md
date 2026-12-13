@@ -158,6 +158,11 @@ A phone-style column of dark glass cards with a thin icon rail. A greeting card 
 a "Current mood" card with a wave, a weekly bar chart with one highlighted bar and a tooltip, a "Shortcuts" card (six rounded tiles with icon and name), upcoming events with a date block and a coloured dot, and a "System status" ring with three bars.
 Borrow: the shortcut tiles (icon in a soft square, name under it; applied to Frequently used tools), date blocks in an events list, the highlighted bar with a tooltip, a ring plus three small bars for a status card. Skip the orange glow and the mood card.
 
+### 23 `23-ai-hologram-assistant-blue.jpg` — AI hologram assistant on a glowing base (added 2026-12-13)
+A full-length translucent blue hologram of a person in a formal tailcoat suit stands on a round light base in a dark room, with soft vertical light beams and scan lines. A floating glass panel to the left reads "System online" with a small list, a radar dial and a bar chart.
+Borrow (mood only): the idea of an assistant that has a visible "presence" and a small status panel beside it ("System online", a few live numbers) for Mikay, the portal's assistant; the glow ring or base as a "listening / speaking" state; translucent layers with a thin light edge.
+Do not use: a realistic human face or a real-looking person as Mikay (it can look like a real individual or mislead clients about who they talk to); the neon glow on data pages; text that is a language other than the portal's (the picture says "K.I. Hologramm"). Keep contrast 4.5:1 for every word on the status panel, and keep it optional and quiet (reduced motion).
+
 ## Notes on what to avoid
 - Do not copy the neon glow level of 03 into data-heavy pages; it hurts readability and battery on phones.
 - Pictures 16 to 22 (added 2026-12-13) are for dashboards: pick one idea at a time, keep ME Shield's navy and gold, and never copy their brand names, numbers or text.
