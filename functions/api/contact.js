@@ -213,7 +213,7 @@ async function handleIntake(request, env) {
     }
     let decision = classifyLead({ message: body.message, service: rawService });
     const protection = await protectLead(request, env, {
-      action: 'lead_contact', email, message, service: service_type, token: body.turnstile_token,
+      action: 'lead_contact', email, message, service: service_type, token: body.turnstile_token, diagnostics: route.staged,
     });
     if (decision.classification === 'COMMERCIAL_SOLICITATION') {
       // Denied traffic must not write to storage without a validated challenge.
@@ -223,7 +223,7 @@ async function handleIntake(request, env) {
       }
       return json({ ok: true, submission_id: null }, 200, cors);
     }
-    if (protection.status) return json({ ok: false, error: protection.error }, protection.status, cors);
+    if (protection.status) return json({ ok: false, error: protection.error, ...(protection.diagnostic ? { diagnostic: protection.diagnostic } : {}) }, protection.status, cors);
     try {
       decision = await applyLeadReview(env.LEAD_PROTECTION_DB, { decision, email, fingerprint: protection.fingerprint });
       await recordLeadDecision(env.LEAD_PROTECTION_DB, {

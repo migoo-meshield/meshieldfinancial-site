@@ -62,3 +62,19 @@ for(const [handler,action,type,browserOrigin] of [[contact,'lead_contact','conta
   assert.deepEqual(decisions,['QUALIFIED_CLIENT']);
  });
 }
+
+test('stage Siteverify failures return fixed diagnostics but production never does', async t => {
+ const {env,db,decisions}=environment();
+ t.mock.method(globalThis,'fetch',async(url,init)=>{
+   assert.equal(url,'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+   return Response.json({notForClient:'private provider response'},{status:503,headers:{'CF-Error-Type':'1042'}});
+ });
+ const req=origin=>new Request(origin+'/api/contact',{method:'POST',headers:{Origin:origin,'cf-connecting-ip':'192.0.2.8','content-type':'application/json'},body:JSON.stringify({first_name:'QA',last_name:'Fixture',email:'fixture@example.com',state:'FL',service:'business',consent:true,turnstile_token:'fixture',message:'I want to register my business'})});
+ const staged=await contact({request:req(website),env});
+ assert.equal(staged.status,503);
+ assert.deepEqual(await staged.json(),{ok:false,error:'verification_unavailable',diagnostic:'staging_siteverify_cf_1042'});
+ assert.deepEqual(decisions,[]);
+ const production=await contact({request:req('https://meshieldfinancial.com'),env:{LEAD_PROTECTION_DB:db,LEAD_TURNSTILE_HOSTNAMES:'meshieldfinancial.com',LEAD_TURNSTILE_SECRET:'fixture',LEAD_PROTECTION_HASH_SECRET:'fixture'}});
+ assert.equal(production.status,503);
+ assert.deepEqual(await production.json(),{ok:false,error:'verification_unavailable'});
+});

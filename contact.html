@@ -780,7 +780,10 @@
         return;
       }
 
-      // The Worker answered, but rejected it. Show the real error.
+      // Only isolated staging returns a fixed, non-sensitive diagnostic category.
+      if (typeof data.diagnostic === 'string' && /^staging_[a-z0-9_]{1,60}$/.test(data.diagnostic)) {
+        document.querySelector('[data-lead-challenge]').dataset.leadSubmission = data.diagnostic;
+      }
       showError();
       setBusy(false);
       return;

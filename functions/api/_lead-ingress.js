@@ -28,7 +28,7 @@ export function configuredLeadHosts(env) {
   return new Set(String(env.LEAD_TURNSTILE_HOSTNAMES || '').split(',').map(value => value.trim()).filter(Boolean));
 }
 
-export async function protectLead(request, env, { action, email, message, service, token }) {
+export async function protectLead(request, env, { action, email, message, service, token, diagnostics = false }) {
   const ip = request.headers.get('CF-Connecting-IP');
   const hosts = configuredLeadHosts(env);
   if (!env.LEAD_PROTECTION_DB || !env.LEAD_PROTECTION_HASH_SECRET || !env.LEAD_TURNSTILE_SECRET || !hosts.size || !ip) {
@@ -38,6 +38,8 @@ export async function protectLead(request, env, { action, email, message, servic
 
   const db = env.LEAD_PROTECTION_DB;
   const now = Date.now();
+  let phase = 'staging_ingress';
+  const unavailable = diagnostic => ({ status: 503, error: 'verification_unavailable', ...(diagnostics ? { diagnostic } : {}) });
   try {
     const encoder = new TextEncoder();
     const key = await crypto.subtle.importKey('raw', encoder.encode(env.LEAD_PROTECTION_HASH_SECRET),
@@ -54,16 +56,23 @@ export async function protectLead(request, env, { action, email, message, servic
     ).bind(ipKey, (window + 1) * WINDOW_MS).first();
     if (!rate) return { status: 429, error: 'rate_limited' };
 
+    phase = 'staging_siteverify_request';
     const verification = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
-      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(5000),
+      method: 'POST', redirect: diagnostics ? 'manual' : 'error', signal: AbortSignal.timeout(5000),
       body: new URLSearchParams({ secret: env.LEAD_TURNSTILE_SECRET, response: token, remoteip: ip }),
     });
-    if (!verification.ok) return { status: 503, error: 'verification_unavailable' };
+    if (!verification.ok) {
+      if (diagnostics && verification.headers.get('CF-Mitigated') === 'challenge') return unavailable('staging_siteverify_challenged');
+      const edge = diagnostics ? verification.headers.get('CF-Error-Type') || '' : '';
+      return unavailable(/^[0-9]{3,4}$/.test(edge) ? 'staging_siteverify_cf_' + edge : 'staging_siteverify_http_' + verification.status);
+    }
+    phase = 'staging_siteverify_response';
     const result = await verification.json();
     if (!result.success || result.action !== action || !hosts.has(result.hostname)) {
       return { status: 403, error: 'verification_failed' };
     }
 
+    phase = 'staging_dedupe';
     const id = await digest(['duplicate', email, service, message.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim()]);
     const claim = await db.prepare(
       'INSERT INTO lead_ingress (key, expires_at, hits) VALUES (?, ?, 1) ' +
@@ -74,6 +83,6 @@ export async function protectLead(request, env, { action, email, message, servic
       .bind(now).run().catch(() => {});
     return claim ? { fingerprint: id } : { status: 409, error: 'duplicate_submission' };
   } catch {
-    return { status: 503, error: 'verification_unavailable' };
+    return unavailable(phase);
   }
 }
