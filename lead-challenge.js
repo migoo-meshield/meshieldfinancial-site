@@ -59,7 +59,12 @@
   const onScriptLoad = () => {
     if (stopped || mounting || widget !== undefined) return;
     if (typeof window.turnstile?.ready === 'function') {
-      try { window.turnstile.ready(mount); } catch { stop('script_unavailable'); }
+      try { window.turnstile.ready(mount); } catch {
+        // The provider first installs a bootstrap stub. Native script load can
+        // fire before that stub becomes the real API, where ready() throws.
+        // Keep the provider's official onload callback and timeout active.
+        if (!stopped && !mounting && widget === undefined) setState('provider_bootstrapping');
+      }
     } else if (typeof window.turnstile?.render === 'function') {
       void mount();
     }

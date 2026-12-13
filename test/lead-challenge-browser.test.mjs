@@ -92,3 +92,30 @@ test('load failure, missing API and config failure are bounded, localized and fa
  assert.equal(t.calls.render,0);
  assert.equal(t.window.leadChallenge.response(),'');
 });
+
+test('a provider bootstrap ready() throw waits for official onload without losing verification', async () => {
+ const t = setup();
+ t.install();
+ t.window.turnstile.ready = () => { throw new Error('fixture bootstrap API is not ready'); };
+ t.events.load();
+ assert.equal(t.container.dataset.leadVerification,'provider_bootstrapping');
+ assert.equal(t.timers.size,1);
+ assert.equal(t.window.leadChallenge.response(),'');
+ assert.equal(t.calls.render,0);
+ t.install();
+ await t.window.renderLeadChallenge();
+ assert.equal(t.calls.render,1);
+ assert.equal(t.calls.fetch,1);
+ assert.equal(t.timers.size,0);
+ assert.equal(t.window.leadChallenge.response(),'fixture-provider-token');
+});
+test('a bootstrap stub that never reaches onload reaches the bounded timeout', () => {
+ const t = setup();
+ t.install();
+ t.window.turnstile.ready = () => { throw new Error('fixture bootstrap API is not ready'); };
+ t.events.load();
+ t.timers.get(1)();
+ assert.equal(t.container.dataset.leadVerification,'script_timed_out');
+ assert.equal(t.window.leadChallenge.response(),'');
+ assert.equal(t.calls.render,0);
+});
