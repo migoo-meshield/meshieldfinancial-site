@@ -119,7 +119,47 @@ and a study roadmap (basics, image editing, advanced tools, design and projects,
 Borrow (structure only, never Adobe's name, logo or icons): the eight-zone layout; a slim tools strip with a letter shortcut shown on hover; an options bar that changes with the selected tool; document tabs; docked, tabbed, collapsible panels on the right
 (Properties, Layers or Tracks, Effects, Audio); a status bar; saved workspaces ("Edit", "Audio", "Social") ; and a visible shortcuts list. The roadmap is a learning checklist, not styling.
 
+### 16 `16-orange-navy-logistics-dashboard.jpg` — logistics dashboard, navy sidebar and orange accent (added 2026-12-13)
+Navy sidebar with an orange pill on the active item and a small brand card at the bottom. Top: title with a friendly sentence, search, bell with a count, user chip. Row of four KPI cards (icon in an outlined circle, label, big number,
+green "up arrow, % from last 7 days"), the last one with a date-range picker. Middle: a two-line chart with a legend and range dropdown, a map with a region list and percentages, a "Recent shipments" list (icon chip, id, status word in colour, place).
+Bottom: an inventory table with orange progress bars per row, a big donut with the centre number ("96.4% On time") and a legend of percentages, a dark "Warehouse overview" card with a progress bar, and a footer strip of four value points.
+Borrow: the KPI card anatomy with a change line, a recent-items list with coloured status words, the donut with centre number plus legend, bars inside table rows, one dark summary card among light ones. Not the huge orange; ME Shield stays navy and gold.
+
+### 17 `17-light-glass-operations-dashboard.jpg` — operations dashboard, pale blue glass (added 2026-12-13)
+A very light, frosted dashboard on a blue-white gradient. Glass sidebar with a soft active pill. Four KPI cards with a round icon above the label and a big number with a green change line. A table of warehouses with a stock bar and percent per row,
+an area chart with a hover tooltip, two donuts with a centre total and a legend, a "Low-stock alerts" list with product thumbnails and a red "12 left" on the right, a five-step flow ("Suppliers, Production, Warehousing, Distribution, Customers") with arrows
+and a green "Healthy" badge, a map with a region list, and a "Recent activity" feed (icon chip, sentence, "2 minutes ago").
+Borrow: the alert list with the number on the right, the step flow with a health badge (fits a client journey: Lead, Documents, Filing, Review, Done), the recent-activity feed (already used on the portal dashboard), the tooltip on the chart. Keep text contrast 4.5:1; the faint grey labels here are too light.
+
+### 18 `18-red-black-fitness-admin-dashboard.jpg` — membership admin dashboard, black sidebar and red (added 2026-12-13)
+Black sidebar grouped with small headings (Member management, Staff management, Financial, Administration) and a red left mark on the active item. Content is in wide sections, each with an icon header and inline totals on the right
+("Total 1225, Active 900, Inactive 200"). Charts: grouped bars, a three-circle proportion bubble chart (70 / 20 / 10), lines, a half-circle gauge ("75.5% Attended"), horizontal bars with the value at the end of each bar, a combo bar-and-line revenue chart.
+Tables with colour pills (Trainer, Member, Upcoming, Completed) and a list "Incomplete profiles" with a tiny progress bar and an edit icon.
+Borrow: sections that carry their own inline totals in the header, the half-circle gauge, horizontal bars with end values, status pills in a table, an "incomplete profiles" list with progress (fits "incomplete client files"). Avoid: red as the only signal and the dark-on-dark sidebar contrast.
+
+### 19 `19-it-admin-dashboard-orange-teal.jpg` — IT admin dashboard, orange and deep teal (added 2026-12-13)
+Light page with a grouped sidebar. Header with live badges ("Active users 248", red "Security alerts 3") and an environment switch (Production / Staging / Development). Four status cards each with a tiny sparkline or bar pulse (Uptime 99.9%, API Status Healthy, Open tickets 18, Background jobs Running).
+Rounded bar chart with grey "capacity" behind each coloured bar and a time-range switch (1H, 1D, 1W, 1M); module uptime tiles with a green tick or a red dot; a dotted progress row ("MFA enabled users 89%"); a "Quick actions" grid of round dark buttons with labels;
+peak-hours tiles with a coloured progress line and a low-medium-high-peak legend; an area chart with a tooltip; a stacked horizontal role bar; a heat map of errors; and a security list (47 failed logins, 12 alerts, 34 blocked) each with a mini sparkline.
+Borrow: status cards with a mini sparkline, the time-range switch on a chart, the dotted progress row, the quick-actions grid of round buttons, the heat map for activity by hour (fits the system health page). Keep the sidebar simpler than this one.
+
+### 20 `20-dark-indigo-project-dashboard.jpg` — project dashboard, dark indigo (added 2026-12-13)
+Dark navy and violet gradient. Greeting with the date and a short quote. Four KPI cards with a coloured icon square, number, change arrow. A burndown line chart with an "ideal" dashed line and a tooltip chip; a ring "78% On track" with a status legend and avatar stack;
+a release timeline (a line with milestone dots and labels); a "Recent activity" feed with avatars and times; an "Active tasks" table with tabs (All, In progress, Review, Completed), priority and status badges; a kanban board with four columns, counts and small cards.
+Borrow: the tabs above a table, priority and status badges, the milestone timeline (fits a tax season or a filing timeline), the kanban cards (the Tax season board already uses columns), the ring with a legend. Keep gradients out of the page background for readability.
+
+### 21 `21-dark-purple-widget-desktop.jpg` — dark widget desktop, violet (added 2026-12-13)
+A personal "desktop" of glass widgets on a mountain wallpaper, with an icon-only left rail and a dock at the bottom. Greeting with a big clock. Calendar month with a round selected day, "Today's schedule" with a coloured mark and times, weather,
+a task list with tabs (All, Today, Upcoming, Completed) and stars, a focus timer ring with a play button, deadlines with priority chips, quick notes, a music player with a waveform, and a weekly habit grid of round ticks.
+Borrow: the schedule rows (time, title, small subtitle), the task list with tabs and a star, the habit-grid pattern for weekly check-ins, the focus ring. Mostly for the Today tab and the floating helpers; do not copy the weather or the wallpaper.
+
+### 22 `22-dark-glass-focus-widgets.jpg` — dark glass widgets, blue and orange glow (added 2026-12-13)
+A phone-style column of dark glass cards with a thin icon rail. A greeting card with a smooth line chart, a weather card, a "Productivity 78%" card with a ring, a focus timer, a task list with round ticks and status words on the right,
+a "Current mood" card with a wave, a weekly bar chart with one highlighted bar and a tooltip, a "Shortcuts" card (six rounded tiles with icon and name), upcoming events with a date block and a coloured dot, and a "System status" ring with three bars.
+Borrow: the shortcut tiles (icon in a soft square, name under it; applied to Frequently used tools), date blocks in an events list, the highlighted bar with a tooltip, a ring plus three small bars for a status card. Skip the orange glow and the mood card.
+
 ## Notes on what to avoid
 - Do not copy the neon glow level of 03 into data-heavy pages; it hurts readability and battery on phones.
+- Pictures 16 to 22 (added 2026-12-13) are for dashboards: pick one idea at a time, keep ME Shield's navy and gold, and never copy their brand names, numbers or text.
 - Do not use gradient KPI blocks (07, 08) as the default; use the calm cards of 06 and 01.
 - Keep one chart colour family per page and label values; status colours stay reserved (see the `dataviz` skill and `references/palette.md`).
