@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { onRequest as contact } from '../functions/api/contact.js';
-import { onRequest as intake } from '../functions/api/intake.js';
+import { onRequest as intake } from '../functions/api/lead-intake.js';
 const website='https://codex-lead-protection.meshieldfinancial-site.pages.dev';
 const connect='https://codex-lead-protection.me-shield-connect.pages.dev';
 function environment() {
@@ -16,7 +16,7 @@ function environment() {
    REFERRAL_LOG_SECRET:'test-production-referral',
  }};
 }
-for(const [handler,action,type,browserOrigin] of [[contact,'lead_contact','contact',website],[intake,'lead_connect','intake',connect]]) {
+for(const [handler,action,type,browserOrigin] of [[contact,'lead_contact','contact',website],[intake,'lead_connect','lead-intake',connect]]) {
  function req(message,origin=browserOrigin,host=website) {
   return new Request(host+'/api/'+type,{method:'POST',headers:{Origin:origin,'cf-connecting-ip':'192.0.2.8','content-type':'application/json'},body:JSON.stringify({first_name:'Jane',last_name:'Client',email:'jane@example.com',phone:'4075550175',state:'FL',service:'business',consent:true,turnstile_token:'test-token',message,referred_by:'test-referral'})});
  }
@@ -77,4 +77,20 @@ test('stage Siteverify failures return fixed diagnostics but production never do
  const production=await contact({request:req('https://meshieldfinancial.com'),env:{LEAD_PROTECTION_DB:db,LEAD_TURNSTILE_HOSTNAMES:'meshieldfinancial.com',LEAD_TURNSTILE_SECRET:'fixture',LEAD_PROTECTION_HASH_SECRET:'fixture'}});
  assert.equal(production.status,503);
  assert.deepEqual(await production.json(),{ok:false,error:'verification_unavailable'});
+});
+test('legacy Connect route is unchanged on canonical Website but cannot write or fan out from preview', async t => {
+ const { onRequest: legacy } = await import('../functions/api/intake.js');
+ const outbound=t.mock.method(globalThis,'fetch',()=>assert.fail('outbound attempted'));
+ const env=new Proxy({}, { get() { assert.fail('legacy preview accessed a binding'); } });
+ const request=host=>new Request(host+'/api/intake',{method:'POST',headers:{'content-type':'application/json'},body:'{"company_website":"fixture"}'});
+ for(const host of [website,'https://preview.meshieldfinancial-site.pages.dev']) {
+   const result=await legacy({request:request(host),env});
+   assert.equal(result.status,404);
+ }
+ for(const host of ['https://meshieldfinancial.com','https://www.meshieldfinancial.com']) {
+   const result=await legacy({request:request(host),env:{}});
+   assert.equal(result.status,200);
+   assert.deepEqual(await result.json(),{ok:true,submission_id:null});
+ }
+ assert.equal(outbound.mock.callCount(),0);
 });

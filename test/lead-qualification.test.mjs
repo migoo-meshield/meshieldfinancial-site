@@ -152,7 +152,7 @@ test('honeypot takes precedence over genuine-sounding text', () => {
 });
 
 import { onRequest as contact } from '../functions/api/contact.js';
-import { onRequest as intake } from '../functions/api/intake.js';
+import { onRequest as intake } from '../functions/api/lead-intake.js';
 
 const valid = { first_name: 'Jane', last_name: 'Client', email: 'jane@example.com',
   phone: '4075550175', state: 'FL', service: 'business', consent: true };
@@ -161,7 +161,7 @@ for (const handler of [contact, intake]) {
   test(`commercial submissions stop before ${handler === contact ? 'Contact' : 'Connect'} delivery or backup`, async t => {
     const send = t.mock.method(globalThis, 'fetch', () => { throw new Error('unexpected outbound request'); });
     const backup = t.mock.fn();
-    const request = new Request('https://meshieldfinancial.com/api/intake', {
+    const request = new Request('https://meshieldfinancial.com/api/lead-intake', {
       method: 'POST', body: JSON.stringify({ ...valid, message: 'We offer merchant cash advances' })
     });
     const response = await handler({ request, env: { LEAD_BACKUP_KV: { put: backup } } });
@@ -179,7 +179,7 @@ for (const handler of [contact, intake]) {
     const db = protectionEnv().LEAD_PROTECTION_DB;
     const batch = t.mock.fn(async () => []);
     db.batch = batch;
-    const request = new Request('https://meshieldfinancial.com/api/intake', {
+    const request = new Request('https://meshieldfinancial.com/api/lead-intake', {
       method: 'POST', headers: { 'CF-Connecting-IP': '192.0.2.8' },
       body: JSON.stringify({ ...valid, turnstile_token: 'test-token', message: 'Can we discuss a partnership?' })
     });
