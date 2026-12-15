@@ -199,13 +199,13 @@ class PublicationRules(unittest.TestCase):
     def test_automatic_pick_skips_photos_already_on_blog_cards(self):
         pool=publisher.IMAGE_POOLS['tax']
         with patch.object(publisher,'ROOT',self.root):
-            blog=self.root/'blog.html'; text=blog.read_text()
-            for name in pool:  # nothing from this pool on a card yet
-                text=text.replace(f"url('{name}')","url('article-tax-prep.jpg')")
-            blog.write_text(text)
-            self.assertEqual(publisher.article_image({'category':'tax'}),pool[0])
-            # a card with the first photo -> the second one is chosen
+            # Isolate this selector test from real editorial cards: a live
+            # card can use a renamed copy of a pool image and consume its hash.
+            blog=self.root/'blog.html'
             marker='<div class="blog-grid reveal" id="blog-grid">'
+            blog.write_text(marker+'</div>')
+            self.assertEqual(publisher.article_image({'category':'tax'}),pool[0])
+            # A card with the first photo makes the second one available.
             blog.write_text(blog.read_text().replace(marker,marker+f"<div style=\"background-image:url('{pool[0]}')\"></div>",1))
             self.assertEqual(publisher.article_image({'category':'tax'}),pool[1])
             # a renamed copy of the second photo counts as used too (same pixels)
