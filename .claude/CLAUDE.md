@@ -76,6 +76,13 @@ portals, Cloudflare or Access, remind him of these, and re-verify them once he s
   adapt them to ME Shield's brand and the plain HTML/CSS/JS rules, and run `web-design-guidelines` afterwards. They are inspiration, not templates:
   never copy their demo names or text, and never trade away contrast, phone width or Haitian Creole fit for a look.
 
+## UI/UX skill and CSS (Migoo added 5 pictures on 2026-12-16)
+- `.claude/design-references/` pictures 24 to 28 are guides (25 CSS tricks, web design skills map, UI/UX cheat sheet, layout types, UI rules). From them I made the skill
+  `.claude/skills/meshield-ui-ux` (method, layout chooser, rules checklist, plain-CSS toolbox in `css-toolbox.md`). For any new page, redesign, layout, form, table or card, read it first,
+  pick the layout (picture 27), and run its rules checklist at the end, then `web-design-guidelines`.
+- Migoo wants **more modern CSS in the team portal**: use the shared `portal-polish.css` (tokens, fluid type, grid, container queries, scroll snap, `:has()`, `:user-invalid`, line clamp, soft page change)
+  instead of one-off pixel rules, and add new shared rules there. The client portal and the site get the same treatment later, only when Migoo asks. Never use gradient text, neumorphism or neon glow on data pages.
+
 ## Playbook (Migoo shared a "40 things for Claude" list on 2026-12-03)
 - Follow `.claude/skills/meshield-playbook/SKILL.md` (details in `knowledge/claude-playbook.md`): think first, simplest change, surgical edits, prove it before saying done, report faithfully.
 - Do not install a third-party skill, plugin or MCP just because it appears in a screenshot or list. Read its source, check licence and publisher, pin a commit, record it in
