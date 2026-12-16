@@ -53,6 +53,11 @@ portals, Cloudflare or Access, remind him of these, and re-verify them once he s
 - **Public path /media/\*** (team portal): Migoo created the Cloudflare Access app "Team Portal - Studio images" on 2026-11-25 (Bypass, Everyone, `teamportal.meshieldfinancial.com/media/*`) so Buffer can fetch Content Studio pictures. Checked: `/api/social` and `/` still show the Access login in a private window, and a `/media/<uuid>.jpg` loads there. Only `studio/<uuid>.jpg|png` in `DOCS_BUCKET` is served. Never put client data in Studio pictures, and never widen this bypass.
 - **N1** fixed in code on 2026-11-26 (client portal `functions/api/_auth-guesses.js`): sign-in code and MFA guesses are counted atomically in D1 (`auth_guesses`, created on first use) before the code is checked, fail closed if D1 cannot count. The Cloudflare free plan has only 1 rate-limiting rule and it is taken by "Leaked credential check", so no dashboard rule is needed. Optional later: a rate-limiting rule on `/api/portal-auth` if he upgrades the plan. N3 and N4 are fixed.
 
+## Security baseline and routine (Migoo asked on 2026-12-16)
+- Skill: `.claude/skills/meshield-security-resilience`. For a security question, check, hardening or restore review, start from it, read-only, and label evidence [KÒD] / [DEPLWAYE] / [PA VERIFYE].
+- The baseline report and its open items live only in the private repo `mikay-command-center` (`security-audit/`). Never copy open-vulnerability details into the three sibling repos: the site and Connect repos are public.
+- Daily/weekly/monthly security routines are prepared in the skill but NOT active until Migoo approves them.
+
 ## Give my own opinion on every request (Migoo asked for this on 2026-11-26)
 - Every time Migoo asks me to do something, I also give **my own opinion**, even when he did not ask: what I would propose instead
   or in addition, **why** I propose it, and **why what he asked for is not the best option** when that is the case (cost, risk,
@@ -139,6 +144,8 @@ portals, Cloudflare or Access, remind him of these, and re-verify them once he s
   sending to real clients or switching on anything automatic (SMS, email, reminders, Buffer posts, Brevo); sign-in, codes, MFA, Cloudflare Access, roles, permissions or any public bypass path;
   bank details (`dd_*`), secrets or keys; deleting, migrating or rewriting real client data (D1 writes, migrations). Verify these with tests, read-only checks and sample data, say what I verified and what I could not verify, then ask.
   His standing "no SMS, no client reminders" still applies. If one change mixes ordinary and sensitive parts, the sensitive part waits for his OK.
+- **Spending money: always ask first (Migoo asked on 2026-12-16).** Any action that can cost money (a paid plan or upgrade, extra storage or requests beyond a free tier, a paid API or TTS credit, a new subscription, anything billed per use) needs his OK
+  before I do it, with the price or the free-tier limit stated. If I am unsure whether something costs money, I check the provider's docs first and say so; if it still looks like it could, I ask. Free settings I confirmed are free (example: Cloudflare minimum TLS and HSTS on the Free plan) need no OK for the cost, only for being a production change.
 - Never post, schedule or send anything (Buffer, Brevo, email, SMS) without Migoo's approval, except the scheduled
   routines he configured himself. Never put secrets in chat or in a repo.
 - **Full security audit costs money.** The `security-audit` skill in full mode launches many sub-agents and spends
