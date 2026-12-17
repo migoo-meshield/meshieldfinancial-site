@@ -85,6 +85,9 @@ portals, Cloudflare or Access, remind him of these, and re-verify them once he s
 
 - **Real light mode in the team portal has no `data-theme` attribute (found 2026-12-17).** The default light look removes the attribute; only dark sets `data-theme="dark"`. Never write `[data-theme="light"]` rules there: use `:not([data-theme="dark"])`,
   and when you test light mode, remove the attribute (never set it to "light", it hides bugs). The client portal's `theme.js` sets `light` or `dark` explicitly, so check each repo before writing theme rules.
+- **Check every widget with real-looking data in light mode (Migoo, 2026-12-17).** Empty pages hide bugs: text that is written only when data arrives (cards, lists, tables, carousels, tabs, popups) can be white or pale cyan, made for the old dark panel, and invisible on cream.
+  Before saying a widget is done, feed it sample data (mock the `/api/...` answer), open it in **light** (attribute removed) and in dark, at 1280 px and 390 px, and look at it. Do not hard-code light text colours in inline styles or `cssText`: use a class with a light and a dark rule.
+  The safety net is `meshield-team-portal/portal-contrast-guard.js` (loaded by `portal-shell.js` and `index.html`): it recolours text under 3:1 contrast in light, never on pictures or gradients, and is off in dark. It does not replace a correct rule, and it does not exist in the client portal or the site.
 
 ## Playbook (Migoo shared a "40 things for Claude" list on 2026-12-03)
 - Follow `.claude/skills/meshield-playbook/SKILL.md` (details in `knowledge/claude-playbook.md`): think first, simplest change, surgical edits, prove it before saying done, report faithfully.
