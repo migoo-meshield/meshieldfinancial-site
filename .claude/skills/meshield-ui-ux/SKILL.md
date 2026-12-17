@@ -54,6 +54,7 @@ Details and snippets: `css-toolbox.md` in this folder. The team portal loads the
 ## 4. Responsive and accessibility (pictures 25 and 26)
 - Mobile first: write the phone layout, then widen with `min-width` queries or container queries.
 - Test 390px wide, light and dark, keyboard only, Haitian Creole text, 200% zoom.
+- Team portal light mode = no `data-theme` attribute (only dark sets it): write theme rules as `:not([data-theme="dark"])` and test light by removing the attribute, not by setting `light`.
 - Semantic HTML first (`header`, `nav`, `main`, `section`, `button`, `label`); ARIA only to fill gaps. Forms: label for every input, error text linked with `aria-describedby`.
 - Check all three sides of the skills map (picture 25): looks right, built right, works for everyone (responsive, accessible, fast, secure).
 

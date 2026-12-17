@@ -83,6 +83,9 @@ portals, Cloudflare or Access, remind him of these, and re-verify them once he s
 - Migoo wants **more modern CSS in the team portal**: use the shared `portal-polish.css` (tokens, fluid type, grid, container queries, scroll snap, `:has()`, `:user-invalid`, line clamp, soft page change)
   instead of one-off pixel rules, and add new shared rules there. The client portal and the site get the same treatment later, only when Migoo asks. Never use gradient text, neumorphism or neon glow on data pages.
 
+- **Real light mode in the team portal has no `data-theme` attribute (found 2026-12-17).** The default light look removes the attribute; only dark sets `data-theme="dark"`. Never write `[data-theme="light"]` rules there: use `:not([data-theme="dark"])`,
+  and when you test light mode, remove the attribute (never set it to "light", it hides bugs). The client portal's `theme.js` sets `light` or `dark` explicitly, so check each repo before writing theme rules.
+
 ## Playbook (Migoo shared a "40 things for Claude" list on 2026-12-03)
 - Follow `.claude/skills/meshield-playbook/SKILL.md` (details in `knowledge/claude-playbook.md`): think first, simplest change, surgical edits, prove it before saying done, report faithfully.
 - Do not install a third-party skill, plugin or MCP just because it appears in a screenshot or list. Read its source, check licence and publisher, pin a commit, record it in
