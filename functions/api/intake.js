@@ -124,6 +124,12 @@ export default { fetch: handleIntake };
 
 
 async function handleIntake(request, env) {
+    // During cutover the old handler stays unchanged for callers on the two
+    // existing production Website hosts. Preview must never use legacy fanout.
+    const destination = new URL(request.url).origin;
+    if (destination !== "https://meshieldfinancial.com" && destination !== "https://www.meshieldfinancial.com") {
+      return Response.json({ ok: false, error: "not_found" }, { status: 404 });
+    }
 
     const origin = request.headers.get("Origin") || "";
     const cors = buildCorsHeaders(origin);
